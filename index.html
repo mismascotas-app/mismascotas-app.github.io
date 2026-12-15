@@ -303,6 +303,8 @@ details.card summary{cursor:pointer;min-height:32px;font-size:18px}
 .st.new{color:#2e7d4a}
 #psp{flex-wrap:wrap}
 #fform .rep{display:grid!important;grid-template-columns:auto 1fr 1.5fr!important;gap:10px;align-items:center;margin-top:8px}#fform .rep .lbl{font-weight:800}
+.tfoot{margin-top:22px}
+.tfoot[hidden]{display:none}
 .asig{color:#2e7d4a;font-weight:800;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .demo{background:#fff6d6;color:#5b4a00;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;margin-bottom:12px}
 </style>
@@ -338,6 +340,7 @@ details.card summary{cursor:pointer;min-height:32px;font-size:18px}
 <main>
  <div id="list"></div>
  <button class="addt" id="addt" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Añadir tarea</button>
+ <div class="cust tfoot" id="tfoot"><button class="sec" id="treset" type="button">Restablecer datos</button><button class="sec del" id="tdel" type="button">Eliminar mascota</button></div>
  <p class="note"><span class="sync" id="dot"></span><span id="note"></span></p>
 </main>
 </div>
@@ -652,9 +655,9 @@ function render(){
   $('pname').textContent='Mis Mascotas';$('sum').textContent='Hola'+(PROFILE.name?', '+PROFILE.name:'')+'. Empieza añadiendo tu mascota.';
   $('hpet').innerHTML=PETSVG.gato;$('hpet').style.setProperty('--pc','#fff');
   $('list').innerHTML=`<div class="empty"><p>Aún no tienes ninguna mascota.</p><button class="go" type="button" data-a="newpet" style="width:100%">Añadir mi mascota</button></div>`;
-  $('addt').hidden=true;renderCal();renderClinic();return;
+  $('addt').hidden=true;$('tfoot').hidden=true;renderCal();renderClinic();return;
  }
- $('addt').hidden=false;
+ $('addt').hidden=false;$('tfoot').hidden=false;
  $('pname').textContent=p.name;$('hpet').innerHTML=PETSVG[p.species];$('hpet').style.setProperty('--pc',p.color);
  const t0=today(),pend=[],all=tasksOf(p),cl=all.filter(t=>t.from_clinic),own=all.filter(t=>!t.from_clinic);
  const row=t=>{
@@ -755,6 +758,16 @@ $('pform').addEventListener('submit',async e=>{
  PETS.push(r.data);if(!t.error)TASKS=TASKS.concat(t.data);CUR=r.data.id;localStorage.setItem('mm-pet',CUR);
  $('pdlg').close();render();toast(name+' añadido',null);
 });
+$('tdel').addEventListener('click',()=>{const p=pet();if(!p)return;pEdit=p;$('pdel').click()});
+$('treset').addEventListener('click',async()=>{const p=pet();if(!p)return;
+ if(!confirm('¿Restablecer los datos de '+p.name+'?\n\nSe borra todo lo apuntado y sus tareas vuelven a ser las del principio, con sus frecuencias de inicio. Los avisos de la clínica se quedan. No se puede deshacer.'))return;
+ const own=TASKS.filter(t=>t.pet_id===p.id&&!t.from_clinic).map(t=>t.id);
+ if(own.length){const a=await sb.from('logs').delete().in('task_id',own);if(a.error){toast(errTxt(a.error),null);return}
+  const b=await sb.from('tasks').delete().in('id',own);if(b.error){toast(errTxt(b.error),null);return}}
+ const rows=(DEFAULTS[p.species]||[]).map(([n,ic,d,m],k)=>({pet_id:p.id,name:n,icon:ic,every_days:d,multi:!!m,sort:k}));
+ const t=await sb.from('tasks').insert(rows).select();
+ TASKS=TASKS.filter(x=>!own.includes(x.id)).concat(t.data||[]);LOGS=LOGS.filter(l=>!own.includes(l.task_id));
+ for(const id of own)delete UNDO[id];saveUndo();OPEN.clear();render();toast(t.error?'Restablecido a medias: '+errTxt(t.error):'Datos de '+p.name+' restablecidos',null)});
 $('pdel').addEventListener('click',async()=>{if(!pEdit||!confirm('¿Borrar a '+pEdit.name+' y todas sus tareas? No se puede deshacer.'))return;
  const r=await sb.from('pets').delete().eq('id',pEdit.id);if(r.error){$('perr').textContent=errTxt(r.error);return}
  PETS=PETS.filter(p=>p.id!==pEdit.id);TASKS=TASKS.filter(t=>t.pet_id!==pEdit.id);LOGS=LOGS.filter(l=>l.pet_id!==pEdit.id);CUR='';$('pdlg').close();render();toast('Mascota borrada',null)});
