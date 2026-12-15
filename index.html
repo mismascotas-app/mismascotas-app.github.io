@@ -401,7 +401,7 @@ header.mini h1,header.mini .sum{padding-right:52px}
 <main>
  <section class="card gcal" id="gcal">
   <h3>Añadir al calendario</h3>
-  <p id="gstat">Pon todas las tareas de tus mascotas en tu calendario, con aviso en el móvil.</p>
+  <p id="gstat">Pon todas las tareas de tus mascotas en el calendario de tu móvil, con aviso.</p>
   <div class="gerr" id="gerr" hidden></div>
   <button class="go gbtn" id="gconnect" type="button">Añadir a Google Calendar</button>
   <button class="sec gbtn del" id="gremove" type="button" hidden>Quitar de Google Calendar</button>
@@ -1033,7 +1033,7 @@ let gTok=null,gTokExp=0,gClient=null,gBusy=false;
 const gKey=()=>'mm-gcal-'+(ME?ME.id:'');
 const gInfo=()=>{try{return JSON.parse(localStorage.getItem(gKey())||'null')}catch(e){return null}};
 function gStatus(){const g=gInfo();
- $('gstat').textContent=g&&g.at?'Conectado. Última actualización: '+new Date(g.at).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'. Pulsa para actualizar si has cambiado algo.':'Pon todas las tareas de tus mascotas en tu calendario, con aviso en el móvil.';
+ $('gstat').textContent=g&&g.at?'Conectado. Última actualización: '+new Date(g.at).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'. Pulsa para actualizar si has cambiado algo.':'Pon todas las tareas de tus mascotas en el calendario de tu móvil, con aviso.';
  $('gconnect').textContent=gBusy?'Un momento…':(g&&g.at?'Actualizar Google Calendar':'Añadir a Google Calendar');$('gconnect').disabled=gBusy;$('gremove').hidden=!(g&&g.at);$('gremove').disabled=gBusy}
 async function gApi(path,opt){const r=await fetch('https://www.googleapis.com/calendar/v3'+path,Object.assign({},opt||{},{headers:{Authorization:'Bearer '+gTok,'Content-Type':'application/json'}}));
  if(r.status===401){gTok=null;throw new Error('Google ha cerrado la conexión. Vuelve a pulsar el botón.')}
