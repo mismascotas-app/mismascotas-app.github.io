@@ -302,6 +302,7 @@ details.card summary{cursor:pointer;min-height:32px;font-size:18px}
 .hpet,.pets button .av,.cl-p .av{background:#2e7d4a!important}
 .st.new{color:#2e7d4a}
 #psp{flex-wrap:wrap}
+.asig{color:#2e7d4a;font-weight:800;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .demo{background:#fff6d6;color:#5b4a00;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;margin-bottom:12px}
 </style>
 </head>
@@ -510,10 +511,10 @@ const DEFAULTS={
  gato:[['Comida seca','pienso',1,1],['Comida húmeda','lata',1,1],['Agua fresca','agua',1,0],['Arenero','arenero',4,0],['Antiparasitario externo','pipeta',null,0],['Cepillado','cepillo',null,0]],
  perro:[['Comida','pienso',1,1],['Paseo','paseo',1,1],['Agua fresca','agua',1,0],['Antiparasitario externo','pipeta',null,0],['Cepillado','cepillo',null,0],['Baño','bano',null,0]],
  hamster:[['Comida','pienso',1,0],['Agua fresca','agua',1,0],['Limpiar la jaula','jaula',null,0]],
- conejo:[['Heno','heno',1,1],['Verdura fresca','verdura',1,0],['Agua fresca','agua',1,0],['Limpiar la jaula','jaula',null,0],['Cepillado','cepillo',null,0]],
+ conejo:[['Heno','heno',1,1],['Verdura fresca','verdura',null,0],['Agua fresca','agua',1,0],['Limpiar la jaula','jaula',null,0],['Cepillado','cepillo',null,0]],
  ave:[['Comida','pienso',1,0],['Agua fresca','agua',1,0],['Limpiar la jaula','jaula',null,0],['Baño','bano',null,0]]
 };
-const ICON_CHOICES=[['pienso','Pienso'],['lata','Lata'],['agua','Agua'],['arenero','Arenero'],['paseo','Paseo'],['cepillo','Cepillo'],['bano','Baño'],['pipeta','Pipeta'],['vacuna','Vacuna'],['pastilla','Pastilla'],['vet','Veterinario'],['otra','Otra']];
+const ICON_CHOICES=[['pienso','Pienso'],['lata','Lata'],['agua','Agua'],['arenero','Arenero'],['paseo','Paseo'],['heno','Heno'],['verdura','Verdura'],['jaula','Jaula'],['cepillo','Cepillo'],['bano','Baño'],['pipeta','Pipeta'],['vacuna','Vacuna'],['pastilla','Pastilla'],['vet','Veterinario'],['otra','Otra']];
 
 let ME=null,PROFILE={name:''},STAFF=false;
 let PETS=[],TASKS=[],LOGS=[];
@@ -652,7 +653,7 @@ function render(){
   const rel=d=>d===t0?'hoy':d===addDays(t0,-1)?'ayer':fmt(d);
   let sub;
   if(i.once&&!i.done)sub=esc(fmt(t.due)+(t.note?' · '+t.note:''));
-  else if(!i.last)sub=esc(everyTxt(t.every_days)||'Frecuencia: la que diga tu veterinario');
+  else if(!i.last)sub=t.every_days?esc(everyTxt(t.every_days)):'Frecuencia: por determinar.'+(t.from_clinic?'':' <span class="asig">Asignar</span>');
   else{const d=dayOf(i.last.done_at),same=i.L.filter(l=>dayOf(l.done_at)===d);
    sub=same.length>1?'Hecho '+rel(d)+' '+same.length+' veces · '+same.slice().reverse().map(l=>hmOf(l.done_at)).join(', ')
     :'Hecho '+rel(d)+', '+hmOf(i.last.done_at)+(i.last.by_name?' · '+esc(i.last.by_name):'')}
@@ -665,7 +666,7 @@ function render(){
    </div>
    <div class="bar"><i style="width:${i.none?0:(i.pct??(didToday?100:0))}%"></i></div>
    <div class="more">
-    <p class="what">${t.from_clinic?'Te lo ha apuntado tu clínica. ':''}${esc(everyTxt(t.every_days))}${t.multi?' · Se puede hacer varias veces al día':''}${t.note&&!i.once?' · '+esc(t.note):''}</p>
+    <p class="what">${t.from_clinic?'Te lo ha apuntado tu clínica. ':''}${t.every_days||t.due?esc(everyTxt(t.every_days)):'Frecuencia: por determinar.'+(t.from_clinic?'':' <span class="asig">Asignar</span>')}${t.multi?' · Se puede hacer varias veces al día':''}${t.note&&!i.once?' · '+esc(t.note):''}</p>
     ${i.next||hist?`<div class="meta">${i.next?`<span>Próxima: <b>${fmt(i.next)}</b></span>`:''}${hist?`<span>Antes: ${hist}</span>`:''}</div>`:''}
     <div class="edit on"><span class="lbl">Otra fecha:</span><input type="date" max="${t0}" value="${t0}" aria-label="Día en que lo hiciste"><input type="time" value="${nowHM()}" aria-label="Hora a la que lo hiciste"><button class="sec" data-a="save">Guardar</button></div>
     ${i.last?`<div class="cust one"><button class="sec" data-a="undo1">Deshacer lo último</button></div>`:''}
@@ -708,10 +709,10 @@ async function undo(t,quiet){
  if(!quiet)toast('Deshecho',null);
 }
 $('list').addEventListener('click',async e=>{
- const b=e.target.closest('button[data-a]');if(!b)return;
+ const b=e.target.closest('button[data-a],.asig');if(!b)return;
  if(b.dataset.a==='newpet'){openPet(null);return}
  const card=b.closest('.task'),t=TASKS.find(x=>x.id===card.dataset.id);if(!t)return;
- const a=b.dataset.a;
+ const a=b.dataset.a||'xedit';
  if(a==='done')mark(t,today(),'');
  else if(a==='toggle'){OPEN.has(t.id)?OPEN.delete(t.id):OPEN.add(t.id);render()}
  else if(a==='save'){const v=card.querySelector('input[type=date]').value,h=card.querySelector('input[type=time]').value;if(okDate(v)&&v<=today())mark(t,v,h||'12:00')}
