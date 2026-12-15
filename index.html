@@ -293,6 +293,7 @@ dialog select{font:inherit;font-size:16px;min-height:46px;padding:0 10px;border:
 .cl-p .av svg{width:30px;height:30px}
 .cl-p small{display:block;color:var(--soft)}
 .cl-p .n{margin-left:auto;font-weight:800;color:var(--soft);font-size:13px;white-space:nowrap}
+.code{font:600 34px/1.1 Fredoka,Nunito,sans-serif;letter-spacing:.12em;text-align:center;background:var(--track);border-radius:14px;padding:12px;margin:8px 0;color:var(--ink)!important;user-select:all}
 .demo{background:#fff6d6;color:#5b4a00;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;margin-bottom:12px}
 </style>
 </head>
@@ -354,13 +355,20 @@ dialog select{font:inherit;font-size:16px;min-height:46px;padding:0 10px;border:
   <a class="sec" id="vmap" target="_blank" rel="noopener">Cómo llegar</a>
  </div>
  <div class="card"><h3>Avisos de la clínica</h3><p>Vacunas, revisiones y citas que te apunta la clínica.</p><div id="vav"></div></div>
- <div class="card"><h3>Tu cuenta</h3><p id="me"></p><button class="sec" id="petsbtn" type="button">Mis mascotas</button><button class="sec" id="logout" type="button">Cerrar sesión</button></div>
+ <div class="card"><h3>Tu cuenta</h3><p id="me"></p><button class="sec" id="petsbtn" type="button">Mis mascotas</button><button class="sec" id="joinbtn" type="button">Soy personal de la clínica</button><button class="sec" id="logout" type="button">Cerrar sesión</button></div>
 </main>
 </div>
 
 <div class="view" id="v-p" hidden>
 <header class="mini"><h1>Clientes</h1><p class="sum">Solo lo ve el personal de la clínica.</p></header>
 <main>
+ <div class="card" id="staffc"><h3>Personal de la clínica</h3>
+  <p>Para dar de alta a un compañero, pásale este código. Lo escribe en la app, en Clínica → «Soy personal de la clínica».</p>
+  <p class="code" id="scode">…</p>
+  <div class="cust"><button class="sec" id="scopy" type="button">Copiar código</button><button class="sec" id="snew" type="button">Cambiar código</button></div>
+  <div id="slist" style="margin-top:12px"></div>
+ </div>
+ <h2 class="sec-t">Mascotas de los clientes</h2>
  <input class="cl-s" id="cls" type="search" placeholder="Buscar mascota o cliente" aria-label="Buscar">
  <div id="clist"></div>
 </main>
@@ -402,6 +410,16 @@ dialog select{font:inherit;font-size:16px;min-height:46px;padding:0 10px;border:
   <div id="xnotew" hidden><label for="xnote">Nota para el cliente</label><input id="xnote" maxlength="200" placeholder="Por ejemplo, venir en ayunas"></div>
   <div class="err" id="xerr"></div>
   <div class="row"><button class="sec" id="xno" type="button">Cancelar</button><button class="go" type="submit">Guardar</button></div>
+ </form>
+</dialog>
+
+<dialog id="jdlg">
+ <form id="jform" method="dialog">
+  <h2>Personal de la clínica</h2>
+  <p>Escribe el código que te ha dado la clínica.</p>
+  <label for="jc">Código</label><input id="jc" required maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Por ejemplo, 3F9A1C7B">
+  <div class="err" id="jerr"></div>
+  <div class="row"><button class="sec" id="jno" type="button">Cancelar</button><button class="go" id="jgo" type="submit">Entrar</button></div>
  </form>
 </dialog>
 
@@ -750,13 +768,14 @@ function renderClinic(){
  av.sort((a,b)=>(a.i.next||'9').localeCompare(b.i.next||'9'));
  $('vav').innerHTML=av.map(({t,p,i})=>`<div class="av-l"><span class="ico" style="background:color-mix(in srgb,${CLINIC_COL} 14%,transparent)">${ICONS[t.icon]||ICONS.otra}</span><span><b>${esc(t.name)} · ${esc(p.name)}</b><small>${i.next?fmt(i.next):esc(everyTxt(t.every_days))}${t.note?' · '+esc(t.note):''}</small></span></div>`).join('')||'<p>Ahora mismo no tienes avisos.</p>';
  $('me').textContent=(PROFILE.name?PROFILE.name+' · ':'')+(ME?ME.email:'')+(STAFF?' · Personal de la clínica':'');
- document.querySelector('#tabs [data-v=p]').hidden=!STAFF;$('tabs').style.setProperty('--n',STAFF?4:3);
+ document.querySelector('#tabs [data-v=p]').hidden=!STAFF;$('joinbtn').hidden=STAFF;$('tabs').style.setProperty('--n',STAFF?4:3);
 }
 
 /* ---------- clientes (solo personal de la clínica) ---------- */
 let CPETS=[],CPROF={},CTASKS=[],cOpen='';
 async function loadClients(){
  if(!STAFF)return;
+ loadStaff();
  const[p,pr,t]=await Promise.all([sb.from('pets').select('*').order('name'),sb.from('profiles').select('id,name'),sb.from('tasks').select('*').eq('from_clinic',true)]);
  if(p.error){$('clist').innerHTML='<p>'+esc(errTxt(p.error))+'</p>';return}
  CPETS=p.data||[];CPROF=Object.fromEntries((pr.data||[]).map(x=>[x.id,x.name]));CTASKS=t.data||[];renderClients();
@@ -769,6 +788,28 @@ function renderClients(){
   (cOpen===p.id?`<div class="card">${av.map(t=>`<div class="av-l"><span class="ico">${ICONS[t.icon]||ICONS.otra}</span><span><b>${esc(t.name)}</b><small>${t.due?fmt(t.due):esc(everyTxt(t.every_days))}${t.note?' · '+esc(t.note):''}</small></span><button class="x" data-del="${t.id}" type="button">Quitar</button></div>`).join('')||'<p>Sin avisos.</p>'}<button class="go" data-add="${p.id}" type="button">Añadir aviso</button></div>`:'')}).join('')||'<div class="empty">Todavía no hay clientes con mascotas.</div>';
 }
 $('cls').addEventListener('input',renderClients);
+
+/* ---------- alta del personal con el código de la clínica ---------- */
+$('joinbtn').addEventListener('click',()=>{$('jc').value='';$('jerr').textContent='';$('jdlg').showModal()});
+$('jno').addEventListener('click',()=>$('jdlg').close());
+$('jform').addEventListener('submit',async e=>{
+ e.preventDefault();$('jgo').disabled=true;$('jerr').textContent='';
+ const r=await sb.rpc('join_staff',{p_code:$('jc').value});$('jgo').disabled=false;
+ if(r.error){$('jerr').textContent=errTxt(r.error);return}
+ if(!r.data){$('jerr').textContent='Ese código no es correcto.';return}
+ $('jdlg').close();STAFF=true;renderClinic();toast('Ya eres personal de la clínica',null);location.hash='#clientes';
+});
+async function loadStaff(){
+ const[c,l]=await Promise.all([sb.rpc('staff_code'),sb.rpc('list_staff')]);
+ $('scode').textContent=c.data||'—';
+ $('slist').innerHTML=(l.data||[]).map(x=>`<div class="av-l"><span><b>${esc(x.name||'Sin nombre')}${x.user_id===ME.id?' (tú)':''}</b><small>${esc(x.email)}</small></span>${x.user_id===ME.id?'':`<button class="x" type="button" data-rm="${x.user_id}">Quitar</button>`}</div>`).join('');
+}
+$('scopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('scode').textContent);toast('Código copiado',null)}catch(e){toast('Mantén el dedo sobre el código para copiarlo',null)}});
+$('snew').addEventListener('click',async()=>{if(!confirm('¿Cambiar el código? El antiguo dejará de servir. Quien ya es personal sigue siéndolo.'))return;
+ const r=await sb.rpc('new_staff_code');if(r.error){toast(errTxt(r.error),null);return}$('scode').textContent=r.data;toast('Código cambiado',null)});
+$('slist').addEventListener('click',async e=>{const b=e.target.closest('[data-rm]');if(!b)return;
+ if(!confirm('¿Quitar a esta persona del personal? Dejará de ver los clientes.'))return;
+ const r=await sb.rpc('remove_staff',{p_user:b.dataset.rm});if(r.error){toast(errTxt(r.error),null);return}loadStaff();toast('Quitado del personal',null)});
 $('clist').addEventListener('click',async e=>{
  const a=e.target.closest('[data-add]'),d=e.target.closest('[data-del]'),b=e.target.closest('.cl-p');
  if(a){openTask(null,CPETS.find(p=>p.id===a.dataset.add));return}
