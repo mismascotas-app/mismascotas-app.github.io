@@ -334,7 +334,7 @@ header.mini h1,header.mini .sum{padding-right:52px}
 .chk2 input[type=checkbox]{-webkit-appearance:none;appearance:none;width:26px!important;height:26px!important;min-height:0!important;flex:none;padding:0!important;border-radius:8px!important;border:2px solid #a9c4ae!important;background:#fff!important;display:grid;place-items:center;cursor:pointer;margin:0}
 .chk2 input[type=checkbox]:checked{background:#2e7d4a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat!important;border-color:#2e7d4a!important}
 .chk2{cursor:pointer}
-.gcal{margin-top:16px}
+.gcal{margin-bottom:16px}
 .gl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .gl:first-child{border-top:0}
 .gl .ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--track)}
@@ -393,23 +393,25 @@ header.mini h1,header.mini .sum{padding-right:52px}
 <div class="view" id="v-c" hidden>
 <header class="mini"><h1>Calendario</h1><p class="sum" id="csum">Lo que se ha hecho cada día.</p></header>
 <main>
+ <section class="card gcal" id="gcal">
+  <h3>Google Calendar</h3>
+  <p id="gstat">Pon todas las tareas de tus mascotas en tu Google Calendar, con aviso en el móvil.</p>
+  <div class="gerr" id="gerr" hidden></div>
+  <button class="go gbtn" id="gconnect" type="button">Añadir a Google Calendar</button>
+  <details class="gmore"><summary><span>Otras formas (iPhone, Outlook, tareas sueltas)</span></summary>
+   <a class="sec gbtn" id="gapple" href="#">Añadir al calendario del iPhone</a>
+   <button class="sec gbtn" id="gcopy" type="button">Copiar enlace del calendario</button>
+   <a class="sec gbtn" id="ggoogle" href="#" target="_blank" rel="noopener">Suscribirse desde Google en el ordenador</a>
+   <p class="small" style="margin-top:12px">Tareas sueltas de <span id="gpet">tu mascota</span>:</p>
+   <div id="glist"></div>
+   <button class="sec" id="gics" type="button">Descargar estas tareas (archivo .ics)</button>
+  </details>
+ </section>
  <section class="cal" id="cal">
   <div class="calh"><button id="cprev" aria-label="Mes anterior">‹</button><h3 id="ctitle"></h3><button id="cnext" aria-label="Mes siguiente">›</button></div>
   <div class="key" id="ckey"></div>
   <div class="grid" id="cgrid"></div>
   <div class="detail" id="cdetail" aria-live="polite"></div>
- </section>
- <section class="card gcal" id="gcal">
-  <h3>Añadir a tu calendario</h3>
-  <p>Añade de una vez el calendario de todas tus mascotas. Se actualiza solo cuando cambias algo en la app (Google tarda unas horas en verlo).</p>
-  <div class="gerr" id="gerr" hidden></div>
-  <a class="go gbtn" id="ggoogle" href="#" target="_blank" rel="noopener">Añadir a Google Calendar</a>
-  <a class="sec gbtn" id="gapple" href="#">Añadir al calendario del iPhone</a>
-  <button class="sec gbtn" id="gcopy" type="button">Copiar enlace del calendario</button>
-  <details class="gmore"><summary><span>Añadir tareas sueltas de <span id="gpet">tu mascota</span></span></summary>
-   <div id="glist"></div>
-   <button class="sec" id="gics" type="button">Descargar estas tareas (archivo .ics)</button>
-  </details>
  </section>
 </main>
 </div>
@@ -564,6 +566,7 @@ header.mini h1,header.mini .sum{padding-right:52px}
  </form>
 </dialog>
 
+<script src="https://accounts.google.com/gsi/client" async></script>
 <script src="supabase.js"></script>
 <script src="qrcode.js"></script>
 <script src="config.js"></script>
@@ -812,7 +815,7 @@ async function mark(t,date,hm){
  LOGS=LOGS.filter(l=>l!==tmp);
  if(r.error){render();toast('No se pudo guardar: '+errTxt(r.error),null);return}
  LOGS.push(r.data);LOGS.sort((a,b)=>b.done_at.localeCompare(a.done_at));
- UNDO[t.id]=r.data.id;saveUndo();render();sync(true,'Guardado en la nube');
+ UNDO[t.id]=r.data.id;saveUndo();render();sync(true,'Guardado en la nube');gAuto();
  const again=i.L.some(l=>dayOf(l.done_at)===date);
  toast((again?t.name+': otra vez':'Hecho: '+t.name),()=>undo(t,true));
 }
@@ -918,7 +921,7 @@ $('xform').addEventListener('submit',async e=>{
  if(r.error){$('xerr').textContent=errTxt(r.error);return}
  $('xdlg').close();
  if(xClinic&&xPet.owner!==ME.id){toast('Aviso guardado',null);loadClients();return}
- if(xEdit)Object.assign(xEdit,r.data);else TASKS.push(r.data);render();toast(xEdit?'Tarea cambiada':'Tarea añadida',null);
+ if(xEdit)Object.assign(xEdit,r.data);else TASKS.push(r.data);render();gAuto();toast(xEdit?'Tarea cambiada':'Tarea añadida',null);
 });
 
 /* ---------- solo la frecuencia ---------- */
@@ -931,7 +934,7 @@ $('fform').addEventListener('submit',async e=>{e.preventDefault();if(!fTask)retu
  const n=Math.max(0.5,Math.min(999,Math.round((parseFloat(String($('fe').value).replace(',','.'))||1)*2)/2)),every=n*({d:1,w:7,m:30,y:365}[$('fu').value]);
  const r=await sb.from('tasks').update({every_days:every}).eq('id',fTask.id).select().single();
  if(r.error){$('ferr').textContent=errTxt(r.error);return}
- Object.assign(fTask,r.data);$('fdlg').close();render();toast(fTask.name+': '+everyTxt(every).toLowerCase(),null)});
+ Object.assign(fTask,r.data);$('fdlg').close();render();gAuto();toast(fTask.name+': '+everyTxt(every).toLowerCase(),null)});
 
 /* ---------- cariño: tocar a la mascota ---------- */
 const loveTask=p=>TASKS.find(t=>t.pet_id===p.id&&t.icon==='carino'&&!t.from_clinic);
@@ -996,6 +999,7 @@ async function loadCalTok(){if(CALTOK||calTokBusy||!ME)return;calTokBusy=true;
  CALTOK=r.data;$('gerr').hidden=true;setFeedLinks()}
 $('gcopy').addEventListener('click',async()=>{if(!CALTOK)return;try{await navigator.clipboard.writeText(feedUrl());toast('Enlace copiado',null)}catch(e){prompt('Copia este enlace:',feedUrl())}});
 function renderGcal(){
+ gStatus();
  const p=pet();setFeedLinks();if(ME&&!CALTOK)loadCalTok();
  $('gcal').hidden=!p;if(!p)return;$('gpet').textContent=p.name;
  const ev=calEvents(p);
@@ -1013,6 +1017,58 @@ $('gics').addEventListener('click',()=>{const p=pet();if(!p)return;
  const blob=new Blob([L.join('\r\n')],{type:'text/calendar'}),a=document.createElement('a');
  a.href=URL.createObjectURL(blob);a.download=p.name.replace(/[^\p{L}\p{N}]+/gu,'-')+'-tareas.ics';document.body.appendChild(a);a.click();
  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)});
+
+/* ---------- conectar con Google Calendar (permiso solo para su propio calendario) ---------- */
+const GCLIENT='562389732870-gt7rd8bikhnh16d4472enor60b63o9n6.apps.googleusercontent.com';
+const GSCOPE='https://www.googleapis.com/auth/calendar.app.created';
+const TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Madrid'}catch(e){return'Europe/Madrid'}})();
+let gTok=null,gTokExp=0,gClient=null,gBusy=false;
+const gKey=()=>'mm-gcal-'+(ME?ME.id:'');
+const gInfo=()=>{try{return JSON.parse(localStorage.getItem(gKey())||'null')}catch(e){return null}};
+function gStatus(){const g=gInfo();
+ $('gstat').textContent=g&&g.at?'Conectado. Última actualización: '+new Date(g.at).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'. Pulsa para actualizar si has cambiado algo.':'Pon todas las tareas de tus mascotas en tu Google Calendar, con aviso en el móvil.';
+ $('gconnect').textContent=gBusy?'Actualizando…':(g&&g.at?'Actualizar Google Calendar':'Añadir a Google Calendar');$('gconnect').disabled=gBusy}
+async function gApi(path,opt){const r=await fetch('https://www.googleapis.com/calendar/v3'+path,Object.assign({},opt||{},{headers:{Authorization:'Bearer '+gTok,'Content-Type':'application/json'}}));
+ if(r.status===401){gTok=null;throw new Error('Google ha cerrado la conexión. Vuelve a pulsar el botón.')}
+ return r}
+function gEvent(p,e){const id=e.t.id.replace(/-/g,'');
+ const b={id,summary:evTitle(p,e.t),description:evText(e.t),status:'confirmed',
+  start:{dateTime:e.start+'T09:00:00',timeZone:TZ},end:{dateTime:e.start+'T09:15:00',timeZone:TZ},
+  reminders:{useDefault:false,overrides:[{method:'popup',minutes:0}]}};
+ if(e.rule)b.recurrence=['RRULE:'+e.rule];return b}
+async function gSync(){
+ gBusy=true;gStatus();$('gerr').hidden=true;
+ try{
+  let g=gInfo()||{},cid=g.cid;
+  if(cid){const r=await gApi('/calendars/'+encodeURIComponent(cid));if(!r.ok)cid=null}
+  if(!cid){const r=await gApi('/calendars',{method:'POST',body:JSON.stringify({summary:'Mis Mascotas',description:'Tareas de tus mascotas, desde '+BASE_URL,timeZone:TZ})});
+   if(!r.ok)throw new Error('No se pudo crear el calendario ('+r.status+').');cid=(await r.json()).id}
+  const want=[];for(const p of PETS)for(const e of calEvents(p))want.push(gEvent(p,e));
+  const C='/calendars/'+encodeURIComponent(cid)+'/events';
+  const have=new Set();let pt='';
+  do{const r=await gApi(C+'?maxResults=2500&showDeleted=false'+(pt?'&pageToken='+pt:''));if(!r.ok)break;const j=await r.json();(j.items||[]).forEach(x=>have.add(x.id));pt=j.nextPageToken||''}while(pt);
+  for(const b of want){
+   let r=await gApi(C+'/'+b.id,{method:'PUT',body:JSON.stringify(b)});
+   if(r.status===404)r=await gApi(C,{method:'POST',body:JSON.stringify(b)});
+   if(!r.ok)throw new Error('Google no aceptó «'+b.summary+'» ('+r.status+').');have.delete(b.id)}
+  for(const id of have)await gApi(C+'/'+id,{method:'DELETE'});
+  localStorage.setItem(gKey(),JSON.stringify({cid,at:Date.now()}));
+  toast(want.length+' tareas en Google Calendar',null);
+ }catch(err){$('gerr').textContent=err.message||String(err);$('gerr').hidden=false}
+ finally{gBusy=false;gStatus()}
+}
+$('gconnect').addEventListener('click',()=>{
+ if(gBusy)return;
+ if(gTok&&Date.now()<gTokExp){gSync();return}
+ if(!window.google||!google.accounts||!google.accounts.oauth2){$('gerr').textContent='No se ha podido cargar Google. Revisa la conexión y vuelve a intentarlo.';$('gerr').hidden=false;return}
+ if(!gClient)gClient=google.accounts.oauth2.initTokenClient({client_id:GCLIENT,scope:GSCOPE,callback:r=>{
+  if(r.error){$('gerr').textContent='No se ha dado permiso en Google.';$('gerr').hidden=false;return}
+  gTok=r.access_token;gTokExp=Date.now()+((r.expires_in||3600)-60)*1000;gSync()},
+  error_callback:e=>{if(e&&e.type!=='popup_closed'){$('gerr').textContent='No se ha podido abrir Google ('+(e.type||'error')+').';$('gerr').hidden=false}}});
+ gClient.requestAccessToken({prompt:gInfo()?'':'consent',login_hint:ME&&ME.email||undefined});
+});
+/* si sigue conectado (menos de una hora), se pone al día solo al cambiar algo */
+let gAutoT=0;const gAuto=()=>{if(gTok&&Date.now()<gTokExp&&gInfo()){clearTimeout(gAutoT);gAutoT=setTimeout(()=>{if(!gBusy)gSync()},4000)}};
 
 /* ---------- calendario ---------- */
 let calM=(()=>{const d=new Date();return{y:d.getFullYear(),m:d.getMonth()}})(),calSel=today();
