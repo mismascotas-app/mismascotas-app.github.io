@@ -299,9 +299,10 @@ dialog select{font:inherit;font-size:16px;min-height:46px;padding:0 10px;border:
 .lnk{text-align:center;font-weight:800;overflow-wrap:anywhere;color:var(--ink)!important}
 #cfform label{display:block;font-weight:700;font-size:14px;margin:6px 0 4px}
 details.card summary{cursor:pointer;min-height:32px;font-size:18px}
-.hpet,.pets button .av,.cl-p .av{background:#2e7d4a!important}
 .st.new{color:#2e7d4a}
-#psp{flex-wrap:wrap}
+#psp{flex-wrap:wrap;margin-bottom:10px}
+#pcol{gap:10px;margin:2px 0 14px}
+#pdelw[hidden]{display:none!important}
 #fform .rep{display:grid!important;grid-template-columns:auto 1fr 1.5fr!important;gap:10px;align-items:center;margin-top:8px}#fform .rep .lbl{font-weight:800}
 .tfoot{margin-top:22px}
 .tfoot[hidden]{display:none}
@@ -435,7 +436,7 @@ details.card summary{cursor:pointer;min-height:32px;font-size:18px}
   <p id="pinfo">Te ponemos sus tareas básicas; luego puedes cambiarlas.</p>
   <label for="pn">Nombre</label><input id="pn" required maxlength="30" placeholder="Por ejemplo, Mango">
   <label>Es un…</label><div class="chips" id="psp"><button type="button" data-s="gato">Gato</button><button type="button" data-s="perro">Perro</button><button type="button" data-s="hamster">Hámster</button><button type="button" data-s="conejo">Conejo</button><button type="button" data-s="ave">Ave</button></div>
-  <div class="chips" id="pcol" hidden></div>
+  <label>Color del círculo</label><div class="chips" id="pcol"></div>
   <div class="err" id="perr"></div>
   <div class="row"><button class="sec" id="pno" type="button">Cancelar</button><button class="go" type="submit">Guardar</button></div>
   <div class="row" id="pdelw"><button class="sec del" id="pdel" type="button" style="color:var(--late);border-color:var(--late)">Borrar mascota</button></div>
@@ -743,7 +744,7 @@ let pEdit=null,pSp='gato',pCol=PCOL[0];
 function drawPet(){for(const b of $('psp').children)b.setAttribute('aria-pressed',String(b.dataset.s===pSp));
  $('pcol').innerHTML=PCOL.map(c=>`<button type="button" data-c="${c}" aria-label="Color" aria-pressed="${c===pCol}" style="background:${c};width:46px"></button>`).join('')}
 function openPet(p){pEdit=p;$('ptitle').textContent=p?'Editar mascota':'Nueva mascota';$('pinfo').hidden=!!p;$('pn').value=p?p.name:'';
- pSp=p?p.species:'gato';pCol=p?p.color:PCOL[PETS.length%PCOL.length];$('perr').textContent='';$('pdelw').hidden=!p;drawPet();$('mdlg').open&&$('mdlg').close();$('pdlg').showModal()}
+ pSp=p?p.species:'gato';pCol=p?p.color:PCOL[0];$('perr').textContent='';$('pdelw').hidden=!p;drawPet();$('mdlg').open&&$('mdlg').close();$('pdlg').showModal()}
 $('psp').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!pEdit){pSp=b.dataset.s;drawPet()}});
 $('pcol').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pCol=b.dataset.c;drawPet()}});
 $('pno').addEventListener('click',()=>$('pdlg').close());
