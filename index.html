@@ -443,7 +443,8 @@ details.card summary{cursor:pointer;min-height:32px;font-size:18px}
  <form id="fform" method="dialog">
   <h2>¿Cada cuánto?</h2>
   <p id="ftask"></p>
-  <div class="rep"><span class="lbl">Cada</span><input id="fe" type="number" min="1" max="999" value="1" inputmode="numeric" aria-label="Cada cuánto"><select id="fu" aria-label="Unidad"><option value="d">días</option><option value="w">semanas</option><option value="m">meses</option><option value="y">años</option></select></div>
+  <p class="small">Puedes poner medios: por ejemplo, 3,5 días es dos veces por semana.</p>
+  <div class="rep"><span class="lbl">Cada</span><input id="fe" type="number" min="0.5" max="999" step="0.5" value="1" inputmode="decimal" aria-label="Cada cuánto"><select id="fu" aria-label="Unidad"><option value="d">días</option><option value="w">semanas</option><option value="m">meses</option><option value="y">años</option></select></div>
   <div class="err" id="ferr"></div>
   <div class="row"><button class="sec" id="fno" type="button">Cancelar</button><button class="go" type="submit">Guardar</button></div>
  </form>
@@ -663,7 +664,7 @@ function render(){
   const rel=d=>d===t0?'hoy':d===addDays(t0,-1)?'ayer':fmt(d);
   let sub;
   if(i.once&&!i.done)sub=esc(fmt(t.due)+(t.note?' · '+t.note:''));
-  else if(!i.last)sub=t.every_days?esc(everyTxt(t.every_days)):'Frecuencia: '+(t.from_clinic?'por asignar':'<span class="asig">por asignar</span>');
+  else if(!i.last)sub=t.every_days?esc(everyTxt(t.every_days))+(t.from_clinic?'':'. <span class="asig">Cambiar</span>'):'Frecuencia: '+(t.from_clinic?'por asignar':'<span class="asig">por asignar</span>');
   else{const d=dayOf(i.last.done_at),same=i.L.filter(l=>dayOf(l.done_at)===d);
    sub=same.length>1?'Hecho '+rel(d)+' '+same.length+' veces · '+same.slice().reverse().map(l=>hmOf(l.done_at)).join(', ')
     :'Hecho '+rel(d)+', '+hmOf(i.last.done_at)+(i.last.by_name?' · '+esc(i.last.by_name):'')}
@@ -676,7 +677,7 @@ function render(){
    </div>
    <div class="bar"><i style="width:${i.none?0:(i.pct??(didToday?100:0))}%"></i></div>
    <div class="more">
-    <p class="what">${t.from_clinic?'Te lo ha apuntado tu clínica. ':''}${t.every_days||t.due?esc(everyTxt(t.every_days)):'Frecuencia: '+(t.from_clinic?'por asignar':'<span class="asig">por asignar</span>')}${t.multi?' · Se puede hacer varias veces al día':''}${t.note&&!i.once?' · '+esc(t.note):''}</p>
+    <p class="what">${t.from_clinic?'Te lo ha apuntado tu clínica. ':''}${t.every_days?esc(everyTxt(t.every_days))+(t.from_clinic?'':'. <span class="asig">Cambiar frecuencia</span>'):t.due?'':'Frecuencia: '+(t.from_clinic?'por asignar':'<span class="asig">por asignar</span>')}${t.multi?' · Se puede hacer varias veces al día':''}${t.note&&!i.once?' · '+esc(t.note):''}</p>
     ${i.next||hist?`<div class="meta">${i.next?`<span>Próxima: <b>${fmt(i.next)}</b></span>`:''}${hist?`<span>Antes: ${hist}</span>`:''}</div>`:''}
     <div class="edit on"><span class="lbl">Otra fecha:</span><input type="date" max="${t0}" value="${t0}" aria-label="Día en que lo hiciste"><input type="time" value="${nowHM()}" aria-label="Hora a la que lo hiciste"><button class="sec" data-a="save">Guardar</button></div>
     ${i.last?`<div class="cust one"><button class="sec" data-a="undo1">Deshacer lo último</button></div>`:''}
@@ -805,10 +806,12 @@ $('xform').addEventListener('submit',async e=>{
 
 /* ---------- solo la frecuencia ---------- */
 let fTask=null;
-function openFreq(t){fTask=t;$('ftask').textContent=t.name;$('fe').value=1;$('fu').value='d';$('ferr').textContent='';$('fdlg').showModal();$('fe').focus()}
+function openFreq(t){fTask=t;$('ftask').textContent=t.name;
+ const d=Number(t.every_days)||1;let u='d',n=d;if(d%365===0){u='y';n=d/365}else if(d%30===0){u='m';n=d/30}else if(d%7===0){u='w';n=d/7}
+ $('fe').value=String(n);$('fu').value=u;$('ferr').textContent='';$('fdlg').showModal();$('fe').focus()}
 $('fno').addEventListener('click',()=>$('fdlg').close());
 $('fform').addEventListener('submit',async e=>{e.preventDefault();if(!fTask)return;
- const n=Math.max(1,Math.min(999,parseInt($('fe').value,10)||1)),every=n*({d:1,w:7,m:30,y:365}[$('fu').value]);
+ const n=Math.max(0.5,Math.min(999,Math.round((parseFloat(String($('fe').value).replace(',','.'))||1)*2)/2)),every=n*({d:1,w:7,m:30,y:365}[$('fu').value]);
  const r=await sb.from('tasks').update({every_days:every}).eq('id',fTask.id).select().single();
  if(r.error){$('ferr').textContent=errTxt(r.error);return}
  Object.assign(fTask,r.data);$('fdlg').close();render();toast(fTask.name+': '+everyTxt(every).toLowerCase(),null)});
