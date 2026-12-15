@@ -583,6 +583,7 @@ const ES={'Invalid login credentials':'El email o la contraseña no son correcto
  'Email not confirmed':'Falta confirmar el email. Revisa tu correo.','Unable to validate email address: invalid format':'Ese email no es válido.'};
 const errTxt=e=>{const m=e&&e.message||String(e);if(ES[m])return ES[m];if(/at least 6/i.test(m))return'La contraseña tiene que tener al menos 6 caracteres.';
  if(/different from the old/i.test(m))return'La contraseña nueva tiene que ser distinta de la anterior.';if(/only request this after/i.test(m))return'Espera un minuto antes de pedir otro correo.';
+ if(/not authorized/i.test(m))return'Ahora mismo no podemos enviar correos a esa dirección. Pide ayuda a tu clínica.';if(/is invalid/i.test(m))return'Ese email no es válido.';
  if(/rate limit/i.test(m))return'Demasiados intentos. Espera un momento.';if(/fetch|network/i.test(m))return'Sin conexión. Inténtalo de nuevo.';return m};
 
 /* ---------- entrar / crear cuenta ---------- */
