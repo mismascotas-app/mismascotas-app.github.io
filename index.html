@@ -734,7 +734,7 @@ function render(){
  $('pname').textContent=p.name;$('hpet').innerHTML=PETSVG[p.species];$('hpet').style.setProperty('--pc',p.color);
  const t0=today(),pend=[],all=tasksOf(p).filter(t=>t.icon!=='carino'),cl=all.filter(t=>t.from_clinic),own=all.filter(t=>!t.from_clinic);
  const loved=lovedToday(p);if(!loved)pend.push('cariño');
- $('hpet').classList.toggle('loved',loved);$('hhint').textContent=loved?'¡Gracias por el cariño!':'Tócalo para darle cariño';$('hhint').hidden=false;
+ $('hpet').classList.toggle('loved',loved);const nLove=loved?LOGS.filter(l=>l.task_id===loveTask(p).id&&dayOf(l.done_at)===t0).length:0;$('hhint').textContent=loved?'¡Gracias! Hoy: '+nLove+(nLove===1?' vez':' veces'):'Tócalo para darle cariño';$('hhint').hidden=false;
  const row=t=>{
   const i=info(t),[cls,txt]=status(t,i),c=colOf(t);
   if(isPending(t,i))pend.push(t.name.toLowerCase());
