@@ -294,6 +294,11 @@ dialog select{font:inherit;font-size:16px;min-height:46px;padding:0 10px;border:
 .cl-p small{display:block;color:var(--soft)}
 .cl-p .n{margin-left:auto;font-weight:800;color:var(--soft);font-size:13px;white-space:nowrap}
 .code{font:600 34px/1.1 Fredoka,Nunito,sans-serif;letter-spacing:.12em;text-align:center;background:var(--track);border-radius:14px;padding:12px;margin:8px 0;color:var(--ink)!important;user-select:all}
+.qr{display:flex;justify-content:center;margin:10px 0}.qr svg{width:150px;height:150px;background:#fff;border-radius:10px}
+.qr.big svg{width:220px;height:220px}
+.lnk{text-align:center;font-weight:800;overflow-wrap:anywhere;color:var(--ink)!important}
+#cfform label{display:block;font-weight:700;font-size:14px;margin:6px 0 4px}
+details.card summary{cursor:pointer;min-height:32px;font-size:18px}
 .demo{background:#fff6d6;color:#5b4a00;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;margin-bottom:12px}
 </style>
 </head>
@@ -347,30 +352,61 @@ dialog select{font:inherit;font-size:16px;min-height:46px;padding:0 10px;border:
 <div class="view" id="v-v" hidden>
 <header class="mini"><h1 id="vname"></h1><p class="sum">Tu clínica veterinaria.</p></header>
 <main>
- <div class="card">
-  <div class="logo"><div class="lg"><svg viewBox="0 0 40 40"><path d="M15 6h10v9h9v10h-9v9H15v-9H6V15h9z" fill="#fff"/><g fill="#9fd0ea"><ellipse cx="20" cy="22.5" rx="3.4" ry="3"/><circle cx="16.5" cy="18" r="1.4"/><circle cx="20" cy="16.6" r="1.4"/><circle cx="23.5" cy="18" r="1.4"/></g></svg></div><div><h3 id="vname2"></h3><p id="vaddr"></p></div></div>
+ <div class="card" id="vnone" hidden>
+  <h3>Elige tu clínica</h3><p>Escribe el código de tu clínica veterinaria. Viene en su enlace o en el cartel con el código QR.</p>
+  <form id="vform"><input class="cl-s" id="vslug" required maxlength="30" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Por ejemplo, demo" aria-label="Código de la clínica"><div class="err" id="verr"></div><button class="go" type="submit" style="width:100%">Guardar</button></form>
+ </div>
+ <div class="card" id="vcard">
+  <div class="logo"><div class="lg" id="vlogo"><svg viewBox="0 0 40 40"><path d="M15 6h10v9h9v10h-9v9H15v-9H6V15h9z" fill="#fff"/><g fill="#9fd0ea"><ellipse cx="20" cy="22.5" rx="3.4" ry="3"/><circle cx="16.5" cy="18" r="1.4"/><circle cx="20" cy="16.6" r="1.4"/><circle cx="23.5" cy="18" r="1.4"/></g></svg></div><div><h3 id="vname2"></h3><p id="vaddr"></p></div></div>
   <dl class="kv" id="vinfo"></dl>
   <a class="go" id="vcita" target="_blank" rel="noopener">Pedir cita por WhatsApp</a>
   <a class="sec" id="vtel">Llamar</a>
   <a class="sec" id="vmap" target="_blank" rel="noopener">Cómo llegar</a>
  </div>
  <div class="card"><h3>Avisos de la clínica</h3><p>Vacunas, revisiones y citas que te apunta la clínica.</p><div id="vav"></div></div>
- <div class="card"><h3>Tu cuenta</h3><p id="me"></p><button class="sec" id="petsbtn" type="button">Mis mascotas</button><button class="sec" id="joinbtn" type="button">Soy personal de la clínica</button><button class="sec" id="logout" type="button">Cerrar sesión</button></div>
+ <div class="card"><h3>Tu cuenta</h3><p id="me"></p><button class="sec" id="petsbtn" type="button">Mis mascotas</button><button class="sec" id="joinbtn" type="button">Soy personal de una clínica</button><button class="sec" id="vchange" type="button">Cambiar de clínica</button><button class="sec" id="adminbtn" type="button" hidden>Ser administrador de la plataforma</button><button class="sec" id="logout" type="button">Cerrar sesión</button></div>
 </main>
 </div>
 
 <div class="view" id="v-p" hidden>
-<header class="mini"><h1>Clientes</h1><p class="sum">Solo lo ve el personal de la clínica.</p></header>
+<header class="mini"><h1 id="ptitle2">Clientes</h1><p class="sum">Solo lo ve el personal de la clínica.</p></header>
 <main>
  <div class="card" id="staffc"><h3>Personal de la clínica</h3>
-  <p>Para dar de alta a un compañero, pásale este código. Lo escribe en la app, en Clínica → «Soy personal de la clínica».</p>
+  <p>Para dar de alta a un compañero, pásale este código. Lo escribe en la app, en Clínica → «Soy personal de una clínica».</p>
   <p class="code" id="scode">…</p>
   <div class="cust"><button class="sec" id="scopy" type="button">Copiar código</button><button class="sec" id="snew" type="button">Cambiar código</button></div>
   <div id="slist" style="margin-top:12px"></div>
  </div>
+ <div class="card" id="cposter" hidden><h3>Para que se apunten tus clientes</h3><p>Pon este código QR en el mostrador o manda el enlace por WhatsApp. Quien se registre con él queda unido a tu clínica.</p>
+  <div class="qr big" id="cqr"></div><p class="lnk" id="clink"></p><button class="sec" id="clcopy" type="button">Copiar enlace</button></div>
+ <details class="card"><summary><b>Datos de la clínica</b></summary>
+  <form id="cfform">
+   <label for="cf_name">Nombre</label><input class="cl-s" id="cf_name" maxlength="60">
+   <label for="cf_short">Nombre corto</label><input class="cl-s" id="cf_short" maxlength="30">
+   <label for="cf_address">Dirección</label><input class="cl-s" id="cf_address" maxlength="120">
+   <label for="cf_phone">Teléfono</label><input class="cl-s" id="cf_phone" maxlength="20" inputmode="tel">
+   <label for="cf_whatsapp">WhatsApp (con prefijo, por ejemplo 34600111222)</label><input class="cl-s" id="cf_whatsapp" maxlength="20" inputmode="numeric">
+   <label for="cf_hours">Horario</label><input class="cl-s" id="cf_hours" maxlength="120">
+   <label for="cf_urgent">Urgencias</label><input class="cl-s" id="cf_urgent" maxlength="120">
+   <label for="cf_map">Enlace de Google Maps</label><input class="cl-s" id="cf_map" maxlength="300" inputmode="url">
+   <button class="go" type="submit" style="width:100%">Guardar datos</button>
+  </form>
+ </details>
  <h2 class="sec-t">Mascotas de los clientes</h2>
  <input class="cl-s" id="cls" type="search" placeholder="Buscar mascota o cliente" aria-label="Buscar">
  <div id="clist"></div>
+</main>
+</div>
+
+<div class="view" id="v-a" hidden>
+<header class="mini"><h1>Clínicas</h1><p class="sum">Panel del administrador de la plataforma.</p></header>
+<main>
+ <form class="card" id="anform"><h3>Nueva clínica</h3>
+  <label for="anname">Nombre</label><input class="cl-s" id="anname" required maxlength="60" placeholder="Por ejemplo, Clínica Veterinaria San Antón">
+  <label for="anslug">Código del enlace (sin acentos ni espacios)</label><input class="cl-s" id="anslug" required maxlength="30" autocapitalize="none" spellcheck="false" placeholder="san-anton">
+  <div class="err" id="anerr"></div><button class="go" type="submit" style="width:100%">Crear clínica</button>
+ </form>
+ <div id="alist"></div>
 </main>
 </div>
 
@@ -379,6 +415,7 @@ dialog select{font:inherit;font-size:16px;min-height:46px;padding:0 10px;border:
  <a href="#calendario" data-v="c"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" stroke-width="2.6"/></svg><span>Calendario</span></a>
  <a href="#clinica" data-v="v"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6v5.5h5.5v6H15v5.5H9V15H3.5V9H9z"/></svg><span>Clínica</span></a>
  <a href="#clientes" data-v="p" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.4 2.8-5.3 5.5-5.3s4.9 1.9 5.5 5.3"/><circle cx="17" cy="9" r="2.5"/><path d="M15.6 14.4c2.6-.4 4.4 1.3 4.9 4.6"/></svg><span>Clientes</span></a>
+ <a href="#clinicas" data-v="a" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17M5 20.5V9l7-4.5L19 9v11.5"/><path d="M10 20.5v-5h4v5M10.5 11h3M12 9.5v3"/></svg><span>Clínicas</span></a>
 </nav>
 </div>
 
@@ -432,13 +469,22 @@ dialog select{font:inherit;font-size:16px;min-height:46px;padding:0 10px;border:
 </dialog>
 
 <script src="supabase.js"></script>
+<script src="qrcode.js"></script>
 <script src="config.js"></script>
 <script>
 {
 const ICONS={"pienso": "<svg viewBox=\"0 0 32 32\"><path d=\"M3 16h26l-3 10H6z\" fill=\"#d63a3f\" stroke=\"#2b1a10\" stroke-width=\"2\" stroke-linejoin=\"round\"/><circle cx=\"11\" cy=\"13\" r=\"3\" fill=\"#a5672a\"/><circle cx=\"17\" cy=\"12\" r=\"3\" fill=\"#c07a30\"/><circle cx=\"22\" cy=\"14\" r=\"2.6\" fill=\"#a5672a\"/></svg>", "lata": "<svg viewBox=\"0 0 32 32\"><path d=\"M8 13.5c1.5-3 4-4 6-3 1.5-2.5 5-2.5 6.5 0 2.2-.6 4 .8 4 3\" fill=\"#f4a3a8\" stroke=\"#2b1a10\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M11 12.2l2 1.6M16 10.6l1.2 2.4M20.5 11.4l-.6 2.2\" stroke=\"#d9707a\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path d=\"M3 16h26l-3 10H6z\" fill=\"#4fa3e0\" stroke=\"#2b1a10\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M7 20h18\" stroke=\"#fff\" stroke-width=\"1.4\" opacity=\".6\"/></svg>", "agua": "<svg viewBox=\"0 0 32 32\"><path d=\"M16 3c5 7 9 12 9 17a9 9 0 0 1-18 0c0-5 4-10 9-17z\" fill=\"#4fa3e0\" stroke=\"#2b1a10\" stroke-width=\"2\"/><path d=\"M12 21a4 4 0 0 0 4 4\" stroke=\"#fff\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/></svg>", "arenero": "<svg viewBox=\"0 0 32 32\"><path d=\"M3 14h26l-2 13H5z\" fill=\"#8f7aa8\" stroke=\"#2b1a10\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M6 14c3-3 6-3 9 0 3-3 7-3 11 0\" fill=\"#e9cf9b\" stroke=\"#2b1a10\" stroke-width=\"2\"/></svg>", "pipeta": "<svg viewBox=\"0 0 32 32\"><g transform=\"rotate(-45 16 16)\"><path d=\"M0.5 16h6\" stroke=\"#2b1a10\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><rect x=\"6\" y=\"14.2\" width=\"3.2\" height=\"3.6\" rx=\".6\" fill=\"#b9c2cc\" stroke=\"#2b1a10\" stroke-width=\"1.4\"/><rect x=\"9\" y=\"11\" width=\"14\" height=\"10\" rx=\"1.8\" fill=\"#eef7fc\" stroke=\"#2b1a10\" stroke-width=\"2\"/><rect x=\"10.4\" y=\"12.4\" width=\"7.6\" height=\"7.2\" rx=\".6\" fill=\"#3fb36b\"/><path d=\"M12.5 11v3.2M15.5 11v3.2M18.5 11v3.2\" stroke=\"#2b1a10\" stroke-width=\"1.3\"/><path d=\"M23 8.5v15\" stroke=\"#2b1a10\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M23 16h5\" stroke=\"#2b1a10\" stroke-width=\"2.2\"/><path d=\"M28.5 12v8\" stroke=\"#2b1a10\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></g></svg>", "vacuna": "<svg viewBox=\"0 0 32 32\"><g transform=\"rotate(-45 16 16)\"><path d=\"M0.5 16h6\" stroke=\"#2b1a10\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><rect x=\"6\" y=\"14.2\" width=\"3.2\" height=\"3.6\" rx=\".6\" fill=\"#b9c2cc\" stroke=\"#2b1a10\" stroke-width=\"1.4\"/><rect x=\"9\" y=\"11\" width=\"14\" height=\"10\" rx=\"1.8\" fill=\"#eef7fc\" stroke=\"#2b1a10\" stroke-width=\"2\"/><rect x=\"10.4\" y=\"12.4\" width=\"7.6\" height=\"7.2\" rx=\".6\" fill=\"#4fa3e0\"/><path d=\"M12.5 11v3.2M15.5 11v3.2M18.5 11v3.2\" stroke=\"#2b1a10\" stroke-width=\"1.3\"/><path d=\"M23 8.5v15\" stroke=\"#2b1a10\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M23 16h5\" stroke=\"#2b1a10\" stroke-width=\"2.2\"/><path d=\"M28.5 12v8\" stroke=\"#2b1a10\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></g></svg>", "pastilla": "<svg viewBox=\"0 0 32 32\"><g transform=\"rotate(-40 16 16)\"><rect x=\"4\" y=\"10\" width=\"24\" height=\"12\" rx=\"6\" fill=\"#fff\" stroke=\"#2b1a10\" stroke-width=\"2\"/><path d=\"M16 10h-6a6 6 0 0 0 0 12h6z\" fill=\"#e2585d\" stroke=\"#2b1a10\" stroke-width=\"2\"/><path d=\"M8 14.5a2.5 2.5 0 0 1 2.5-2\" stroke=\"#fff\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/></g></svg>", "vet": "<svg viewBox=\"0 0 32 32\"><rect x=\"4\" y=\"9\" width=\"24\" height=\"18\" rx=\"3.5\" fill=\"#fff\" stroke=\"#2b1a10\" stroke-width=\"2\"/><path d=\"M12 9V6.5A1.5 1.5 0 0 1 13.5 5h5A1.5 1.5 0 0 1 20 6.5V9\" fill=\"none\" stroke=\"#2b1a10\" stroke-width=\"2\"/><path d=\"M14 13h4v3h3v4h-3v3h-4v-3h-3v-4h3z\" fill=\"#e2585d\" stroke=\"#2b1a10\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/></svg>", "otra": "<svg viewBox=\"0 0 32 32\"><ellipse cx=\"16\" cy=\"21\" rx=\"7\" ry=\"6\" fill=\"#8c8578\" stroke=\"#2b1a10\" stroke-width=\"2\"/><circle cx=\"7.5\" cy=\"13\" r=\"3\" fill=\"#8c8578\" stroke=\"#2b1a10\" stroke-width=\"1.8\"/><circle cx=\"12.5\" cy=\"8\" r=\"3\" fill=\"#8c8578\" stroke=\"#2b1a10\" stroke-width=\"1.8\"/><circle cx=\"19.5\" cy=\"8\" r=\"3\" fill=\"#8c8578\" stroke=\"#2b1a10\" stroke-width=\"1.8\"/><circle cx=\"24.5\" cy=\"13\" r=\"3\" fill=\"#8c8578\" stroke=\"#2b1a10\" stroke-width=\"1.8\"/></svg>", "cepillo": "<svg viewBox=\"0 0 32 32\"><rect x=\"4\" y=\"11\" width=\"18\" height=\"9\" rx=\"3\" fill=\"#e9c46a\" stroke=\"#2b1a10\" stroke-width=\"2\"/><path d=\"M22 15.5h6\" stroke=\"#8d6e63\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><path d=\"M7 20v6M10 20v6M13 20v6M16 20v6M19 20v6\" stroke=\"#2b1a10\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg>", "paseo": "<svg viewBox=\"0 0 32 32\"><path d=\"M5 5c6 0 9 3 11 8\" fill=\"none\" stroke=\"#e2585d\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><circle cx=\"5\" cy=\"5\" r=\"2.6\" fill=\"#e2585d\" stroke=\"#2b1a10\" stroke-width=\"1.6\"/><g fill=\"#8d6e63\" stroke=\"#2b1a10\" stroke-width=\"1.4\"><ellipse cx=\"20\" cy=\"24\" rx=\"4.2\" ry=\"3.6\"/><circle cx=\"15\" cy=\"18.5\" r=\"1.9\"/><circle cx=\"19\" cy=\"16\" r=\"1.9\"/><circle cx=\"23.5\" cy=\"16.5\" r=\"1.9\"/><circle cx=\"26.5\" cy=\"20\" r=\"1.9\"/></g></svg>", "bano": "<svg viewBox=\"0 0 32 32\"><path d=\"M6 15V7a3 3 0 0 1 6 0\" fill=\"none\" stroke=\"#2b1a10\" stroke-width=\"2\" stroke-linecap=\"round\"/><g fill=\"#cdeefa\" stroke=\"#4fa3e0\" stroke-width=\"1.2\"><circle cx=\"16\" cy=\"11.5\" r=\"2.6\"/><circle cx=\"21\" cy=\"9.5\" r=\"2\"/><circle cx=\"25\" cy=\"12\" r=\"1.6\"/></g><path d=\"M3 15h26v4a7 7 0 0 1-7 7H10a7 7 0 0 1-7-7z\" fill=\"#fff\" stroke=\"#2b1a10\" stroke-width=\"2\"/><path d=\"M8 26l-1.5 3M24 26l1.5 3\" stroke=\"#2b1a10\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>"};
 const PETSVG={gato:"<svg viewBox=\"0 0 64 64\"><path d=\"M14 26 12 8l14 10h12l14-10-2 18c3 4 4 8 4 12 0 12-10 20-22 20S10 50 10 38c0-4 1-8 4-12z\" fill=\"#fff\" stroke=\"#0f2f45\" stroke-width=\"3.2\" stroke-linejoin=\"round\"/><circle cx=\"24\" cy=\"36\" r=\"3.2\" fill=\"#0f2f45\"/><circle cx=\"40\" cy=\"36\" r=\"3.2\" fill=\"#0f2f45\"/><path d=\"M29 43l3 2.5 3-2.5\" fill=\"none\" stroke=\"#0f2f45\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M6 40h12M6 46l12-3M58 40H46M58 46l-12-3\" stroke=\"#0f2f45\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\".7\"/></svg>",perro:"<svg viewBox=\"0 0 64 64\"><path d=\"M16 22c0-8 7-13 16-13s16 5 16 13v14c0 12-7 19-16 19s-16-7-16-19z\" fill=\"#fff\" stroke=\"#0f2f45\" stroke-width=\"3.2\" stroke-linejoin=\"round\"/><path d=\"M17 14C10 14 5 22 7 34c4-1 8-5 9-10M47 14c7 0 12 8 10 20-4-1-8-5-9-10\" fill=\"#c58a56\" stroke=\"#0f2f45\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"25\" cy=\"31\" r=\"3\" fill=\"#0f2f45\"/><circle cx=\"39\" cy=\"31\" r=\"3\" fill=\"#0f2f45\"/><ellipse cx=\"32\" cy=\"41\" rx=\"5\" ry=\"3.6\" fill=\"#0f2f45\"/><path d=\"M32 45v3M28 50c2 1.5 6 1.5 8 0\" fill=\"none\" stroke=\"#0f2f45\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg>"};
 const CFG=window.APP_CONFIG||{};
-const CL=CFG.clinic||{};
+let CL={};            // clínica del cliente
+let SCL=null;         // clínica de la que soy personal
+let ADMIN=false;
+const BASE_URL=location.origin+location.pathname.replace(/index\.html$/,'');
+const linkOf=slug=>BASE_URL+'?c='+encodeURIComponent(slug);
+const URL_SLUG=(new URLSearchParams(location.search).get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
+if(URL_SLUG)try{localStorage.setItem('mm-clinic',URL_SLUG)}catch(e){}
+const WANT_SLUG=URL_SLUG||(()=>{try{return localStorage.getItem('mm-clinic')||''}catch(e){return''}})();
+const qrSvg=(text,cell)=>{try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:cell||5,margin:2,scalable:true})}catch(e){return''}};
 const sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'mismascotas-auth'}});
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -483,7 +529,12 @@ const errTxt=e=>{const m=e&&e.message||String(e);if(ES[m])return ES[m];if(/at le
 
 /* ---------- entrar / crear cuenta ---------- */
 let amode='in';
-$('authsub').textContent=CL.name?'Con '+CL.name:'';
+async function authClinic(){
+ if(!WANT_SLUG)return;
+ const r=await sb.from('clinics').select('*').eq('slug',WANT_SLUG).maybeSingle();
+ if(r.data){CL=r.data;$('authsub').textContent='Con '+CL.name}
+}
+authClinic();
 $('amode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;amode=b.dataset.m;
  for(const x of $('amode').children)x.setAttribute('aria-pressed',String(x===b));
  $('aname').hidden=amode!=='up';$('ago').textContent=amode==='up'?'Crear cuenta':'Entrar';
@@ -493,7 +544,7 @@ $('authf').addEventListener('submit',async e=>{
  if(amode==='up'&&!name){$('aerr').textContent='Pon tu nombre.';return}
  $('ago').disabled=true;
  try{
-  const r=amode==='up'?await sb.auth.signUp({email,password,options:{data:{name}}}):await sb.auth.signInWithPassword({email,password});
+  const r=amode==='up'?await sb.auth.signUp({email,password,options:{data:{name,clinic:CL.slug||WANT_SLUG||''}}}):await sb.auth.signInWithPassword({email,password});
   if(r.error)throw r.error;
   if(amode==='up'&&!r.data.session){$('aerr').textContent='Cuenta creada. Revisa tu correo para confirmarla y luego entra.';return}
  }catch(err){$('aerr').textContent=errTxt(err)}
@@ -504,18 +555,23 @@ $('logout').addEventListener('click',async()=>{await sb.auth.signOut();localStor
 /* ---------- carga ---------- */
 async function start(session){
  ME=session.user;$('auth').hidden=true;$('app').hidden=false;
- try{const c=JSON.parse(localStorage.getItem('mm-cache')||'null');if(c&&c.uid===ME.id){({PETS,TASKS,LOGS,PROFILE,STAFF}=c);render()}}catch(e){}
+ try{const c=JSON.parse(localStorage.getItem('mm-cache')||'null');if(c&&c.uid===ME.id){({PETS,TASKS,LOGS,PROFILE,STAFF}=c);CL=c.CL||{};SCL=c.SCL||null;ADMIN=!!c.ADMIN;render()}}catch(e){}
  await load();route();
 }
 async function load(){
  if(!ME)return;
  try{
   const[p,s,pets]=await Promise.all([
-   sb.from('profiles').select('name,phone').eq('id',ME.id).maybeSingle(),
-   sb.from('staff').select('user_id').eq('user_id',ME.id).maybeSingle(),
+   sb.from('profiles').select('name,phone,clinic_id').eq('id',ME.id).maybeSingle(),
+   sb.from('staff').select('user_id,clinic_id').eq('user_id',ME.id).maybeSingle(),
    sb.from('pets').select('*').eq('owner',ME.id).order('created_at')]);
   if(pets.error)throw pets.error;
   PROFILE=p.data||{name:(ME.user_metadata&&ME.user_metadata.name)||''};STAFF=!!s.data;PETS=pets.data||[];
+  /* si viene por el enlace de una clínica y aún no tiene, se apunta a ella */
+  if(!PROFILE.clinic_id&&WANT_SLUG){const c=await sb.rpc('choose_clinic',{p_slug:WANT_SLUG});if(c.data)PROFILE.clinic_id=c.data}
+  const ids2=[PROFILE.clinic_id,s.data&&s.data.clinic_id].filter(Boolean);
+  const[cl,ad]=await Promise.all([ids2.length?sb.from('clinics').select('*').in('id',ids2):{data:[]},sb.from('admins').select('user_id').eq('user_id',ME.id).maybeSingle()]);
+  CL=(cl.data||[]).find(x=>x.id===PROFILE.clinic_id)||{};SCL=s.data?(cl.data||[]).find(x=>x.id===s.data.clinic_id)||null:null;ADMIN=!!ad.data;
   const ids=PETS.map(x=>x.id);
   if(ids.length){
    const since=new Date(Date.now()-400*864e5).toISOString();
@@ -524,7 +580,7 @@ async function load(){
     sb.from('logs').select('*').in('pet_id',ids).gte('done_at',since).order('done_at',{ascending:false}).limit(3000)]);
    if(t.error)throw t.error;if(l.error)throw l.error;TASKS=t.data||[];LOGS=l.data||[];
   }else{TASKS=[];LOGS=[]}
-  try{localStorage.setItem('mm-cache',JSON.stringify({uid:ME.id,PETS,TASKS,LOGS,PROFILE,STAFF}))}catch(e){}
+  try{localStorage.setItem('mm-cache',JSON.stringify({uid:ME.id,PETS,TASKS,LOGS,PROFILE,STAFF,CL,SCL,ADMIN}))}catch(e){}
   sync(true,'Guardado en la nube');render();
  }catch(e){sync(false,'Sin conexión: '+errTxt(e))}
 }
@@ -602,7 +658,7 @@ function render(){
    </div>
    <div class="bar"><i style="width:${i.none?0:(i.pct??(didToday?100:0))}%"></i></div>
    <div class="more">
-    <p class="what">${t.from_clinic?'Te lo ha apuntado '+esc(CL.name||'tu clínica')+'. ':''}${esc(everyTxt(t.every_days))}${t.multi?' · Se puede hacer varias veces al día':''}${t.note&&!i.once?' · '+esc(t.note):''}</p>
+    <p class="what">${t.from_clinic?'Te lo ha apuntado tu clínica. ':''}${esc(everyTxt(t.every_days))}${t.multi?' · Se puede hacer varias veces al día':''}${t.note&&!i.once?' · '+esc(t.note):''}</p>
     ${i.next||hist?`<div class="meta">${i.next?`<span>Próxima: <b>${fmt(i.next)}</b></span>`:''}${hist?`<span>Antes: ${hist}</span>`:''}</div>`:''}
     <div class="edit on"><span class="lbl">Otra fecha:</span><input type="date" max="${t0}" value="${t0}" aria-label="Día en que lo hiciste"><input type="time" value="${nowHM()}" aria-label="Hora a la que lo hiciste"><button class="sec" data-a="save">Guardar</button></div>
     ${i.last?`<div class="cust one"><button class="sec" data-a="undo1">Deshacer lo último</button></div>`:''}
@@ -610,7 +666,7 @@ function render(){
    </div>
   </article>`};
  let h='';
- if(cl.length)h+=`<h2 class="sec-t"><span class="badge">Clínica</span> Avisos de ${esc(CL.short||'la clínica')}</h2><div class="list">${cl.map(row).join('')}</div><h2 class="sec-t">Cuidados de cada día</h2>`;
+ if(cl.length)h+=`<h2 class="sec-t"><span class="badge">Clínica</span> Avisos de ${esc(CL.short||CL.name||'tu clínica')}</h2><div class="list">${cl.map(row).join('')}</div><h2 class="sec-t">Cuidados de cada día</h2>`;
  h+=`<div class="list">${own.map(row).join('')||'<div class="empty">Sin tareas. Añade una abajo.</div>'}</div>`;
  $('list').innerHTML=h;
  $('sum').textContent=pend.length?'Pendiente hoy: '+pend.join(', ')+'.':'Todo al día. ¡'+p.name+' está feliz!';
@@ -721,7 +777,7 @@ $('xform').addEventListener('submit',async e=>{
  const row={name,icon:xIcon,every_days:every,due,multi:xClinic?false:$('xm').checked,note:xClinic?$('xnote').value.trim().slice(0,200):''};
  let r;
  if(xEdit)r=await sb.from('tasks').update(row).eq('id',xEdit.id).select().single();
- else r=await sb.from('tasks').insert(Object.assign(row,{pet_id:xPet.id,from_clinic:xClinic,sort:99})).select().single();
+ else r=await sb.from('tasks').insert(Object.assign(row,{pet_id:xPet.id,from_clinic:xClinic,clinic_id:xClinic&&SCL?SCL.id:null,sort:99})).select().single();
  if(r.error){$('xerr').textContent=errTxt(r.error);return}
  $('xdlg').close();
  if(xClinic&&xPet.owner!==ME.id){toast('Aviso guardado',null);loadClients();return}
@@ -759,26 +815,70 @@ $('cgrid').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)r
 
 /* ---------- clínica ---------- */
 function renderClinic(){
- $('vname').textContent=CL.short||'Clínica';$('vname2').textContent=CL.name||'';$('vaddr').textContent=CL.address||'';
- $('vinfo').innerHTML=[['Teléfono',CL.phoneTxt],['Horario',CL.hours],['Urgencias',CL.urgent]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+ const has=!!CL.id;$('vcard').hidden=!has;$('vnone').hidden=has;$('vav').parentElement.hidden=!has;$('vchange').hidden=!has;
+ $('vname').textContent=has?(CL.short||CL.name):'Tu clínica';$('vname2').textContent=CL.name||'';$('vaddr').textContent=CL.address||'';
+ $('vlogo').style.background=CL.color||'#1d4e6e';
+ $('vinfo').innerHTML=[['Teléfono',CL.phone],['Horario',CL.hours],['Urgencias',CL.urgent]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+ $('vcita').hidden=!CL.whatsapp;$('vtel').hidden=!CL.phone;$('vmap').hidden=!CL.map;
  const p=pet(),msg='Hola, soy '+(PROFILE.name||'')+'. Quería pedir cita'+(p?' para '+p.name+' ('+(p.species==='gato'?'gato':'perro')+')':'')+'.';
  $('vcita').href='https://wa.me/'+(CL.whatsapp||'')+'?text='+encodeURIComponent(msg);
- $('vtel').href='tel:'+(CL.phone||'');$('vmap').href=CL.map||'#';
+ $('vtel').href='tel:'+String(CL.phone||'').replace(/[^+0-9]/g,'');$('vmap').href=CL.map||'#';
  const av=TASKS.filter(t=>t.from_clinic).map(t=>({t,p:PETS.find(x=>x.id===t.pet_id),i:info(t)})).filter(x=>x.p&&!(x.i.once&&x.i.done));
  av.sort((a,b)=>(a.i.next||'9').localeCompare(b.i.next||'9'));
  $('vav').innerHTML=av.map(({t,p,i})=>`<div class="av-l"><span class="ico" style="background:color-mix(in srgb,${CLINIC_COL} 14%,transparent)">${ICONS[t.icon]||ICONS.otra}</span><span><b>${esc(t.name)} · ${esc(p.name)}</b><small>${i.next?fmt(i.next):esc(everyTxt(t.every_days))}${t.note?' · '+esc(t.note):''}</small></span></div>`).join('')||'<p>Ahora mismo no tienes avisos.</p>';
- $('me').textContent=(PROFILE.name?PROFILE.name+' · ':'')+(ME?ME.email:'')+(STAFF?' · Personal de la clínica':'');
- document.querySelector('#tabs [data-v=p]').hidden=!STAFF;$('joinbtn').hidden=STAFF;$('tabs').style.setProperty('--n',STAFF?4:3);
+ $('me').textContent=(PROFILE.name?PROFILE.name+' · ':'')+(ME?ME.email:'')+(STAFF?' · Personal de '+(SCL?SCL.name:'la clínica'):'')+(ADMIN?' · Administrador':'');
+ document.querySelector('#tabs [data-v=p]').hidden=!STAFF;$('joinbtn').hidden=STAFF;document.querySelector('#tabs [data-v=a]').hidden=!ADMIN;$('tabs').style.setProperty('--n',3+(STAFF?1:0)+(ADMIN?1:0));
+ $('authsub').textContent=CL.name?'Con '+CL.name:'';
+ if(!ADMIN&&ME)sb.rpc('admin_free').then(r=>{$('adminbtn').hidden=!r.data});else $('adminbtn').hidden=true;
 }
+
+$('vform').addEventListener('submit',async e=>{e.preventDefault();$('verr').textContent='';
+ const r=await sb.rpc('choose_clinic',{p_slug:$('vslug').value});
+ if(r.error){$('verr').textContent=errTxt(r.error);return}if(!r.data){$('verr').textContent='No hay ninguna clínica con ese código.';return}
+ PROFILE.clinic_id=r.data;try{localStorage.setItem('mm-clinic',$('vslug').value.trim().toLowerCase())}catch(e){}await load();toast('Clínica guardada',null)});
+$('vchange').addEventListener('click',()=>{CL={};renderClinic();$('vslug').focus()});
+$('adminbtn').addEventListener('click',async()=>{if(!confirm('¿Hacerte administrador de la plataforma? Solo puede hacerlo la primera persona.'))return;
+ const r=await sb.rpc('claim_admin');if(r.error||!r.data){toast('Ya hay un administrador',null);return}ADMIN=true;renderClinic();toast('Ya eres administrador',null);location.hash='#clinicas'});
+
+/* ---------- datos de la clínica (personal) ---------- */
+const CF=['name','short','address','phone','whatsapp','hours','urgent','map'];
+function fillClinicForm(){if(!SCL)return;for(const k of CF)$('cf_'+k).value=SCL[k]||'';
+ const url=linkOf(SCL.slug);$('clink').textContent=url;$('cqr').innerHTML=qrSvg(url,6);$('cposter').hidden=false}
+$('cfform').addEventListener('submit',async e=>{e.preventDefault();if(!SCL)return;const row={};for(const k of CF)row[k]=$('cf_'+k).value.trim();
+ if(row.name.length<2){toast('Pon el nombre de la clínica',null);return}
+ row.whatsapp=row.whatsapp.replace(/[^0-9]/g,'');
+ const r=await sb.from('clinics').update(row).eq('id',SCL.id).select().single();if(r.error){toast(errTxt(r.error),null);return}
+ Object.assign(SCL,r.data);if(CL.id===SCL.id)Object.assign(CL,r.data);renderClinic();toast('Datos guardados',null)});
+$('clcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('clink').textContent);toast('Enlace copiado',null)}catch(e){toast('Mantén el dedo sobre el enlace para copiarlo',null)}});
+
+/* ---------- panel del administrador: clínicas ---------- */
+const slugify=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/clinica|veterinaria|veterinario|hospital/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30);
+$('anname').addEventListener('input',()=>{if(!$('anslug').dataset.touched)$('anslug').value=slugify($('anname').value)});
+$('anslug').addEventListener('input',()=>{$('anslug').dataset.touched='1'});
+async function loadAdmin(){
+ const r=await sb.rpc('admin_clinics');if(r.error){$('alist').innerHTML='<p>'+esc(errTxt(r.error))+'</p>';return}
+ $('alist').innerHTML=(r.data||[]).map(c=>`<div class="card"><h3>${esc(c.name)}</h3>
+  <dl class="kv"><dt>Clientes</dt><dd>${c.clients}</dd><dt>Mascotas</dt><dd>${c.pets}</dd><dt>Personal</dt><dd>${c.staff}</dd><dt>Código personal</dt><dd><b>${esc(c.code||'—')}</b></dd><dt>Enlace</dt><dd style="overflow-wrap:anywhere">${esc(linkOf(c.slug))}</dd></dl>
+  <div class="qr">${qrSvg(linkOf(c.slug),4)}</div>
+  <div class="cust"><button class="sec" type="button" data-copy="${esc(linkOf(c.slug))}">Copiar enlace</button><button class="sec del" type="button" data-delc="${c.id}" data-n="${esc(c.name)}">Borrar clínica</button></div></div>`).join('')||'<div class="empty">Aún no hay clínicas.</div>';
+}
+$('anform').addEventListener('submit',async e=>{e.preventDefault();$('anerr').textContent='';
+ const r=await sb.rpc('create_clinic',{p_slug:$('anslug').value.trim(),p_name:$('anname').value.trim()});
+ if(r.error){$('anerr').textContent=errTxt(r.error);return}
+ $('anname').value='';$('anslug').value='';delete $('anslug').dataset.touched;toast('Clínica creada',null);loadAdmin()});
+$('alist').addEventListener('click',async e=>{const c=e.target.closest('[data-copy]'),d=e.target.closest('[data-delc]');
+ if(c){try{await navigator.clipboard.writeText(c.dataset.copy);toast('Enlace copiado',null)}catch(err){toast(c.dataset.copy,null)}}
+ if(d){if(!confirm('¿Borrar «'+d.dataset.n+'»? Sus clientes se quedan sin clínica (no se borran sus mascotas) y su personal deja de serlo.'))return;
+  const r=await sb.rpc('delete_clinic',{p_id:d.dataset.delc});if(r.error){toast(errTxt(r.error),null);return}toast('Clínica borrada',null);loadAdmin()}});
 
 /* ---------- clientes (solo personal de la clínica) ---------- */
 let CPETS=[],CPROF={},CTASKS=[],cOpen='';
 async function loadClients(){
  if(!STAFF)return;
- loadStaff();
- const[p,pr,t]=await Promise.all([sb.from('pets').select('*').order('name'),sb.from('profiles').select('id,name'),sb.from('tasks').select('*').eq('from_clinic',true)]);
+ loadStaff();fillClinicForm();$('ptitle2').textContent=SCL?SCL.name:'Clientes';
+ const[p,pr,t]=await Promise.all([sb.from('pets').select('*').order('name'),sb.from('profiles').select('id,name'),sb.from('tasks').select('*').eq('from_clinic',true).eq('clinic_id',SCL?SCL.id:'00000000-0000-0000-0000-000000000000')]);
  if(p.error){$('clist').innerHTML='<p>'+esc(errTxt(p.error))+'</p>';return}
- CPETS=p.data||[];CPROF=Object.fromEntries((pr.data||[]).map(x=>[x.id,x.name]));CTASKS=t.data||[];renderClients();
+ CPETS=(p.data||[]).filter(x=>x.owner!==ME.id);CPROF=Object.fromEntries((pr.data||[]).map(x=>[x.id,x.name]));CTASKS=t.data||[];renderClients();
 }
 function renderClients(){
  const q=$('cls').value.trim().toLowerCase();
@@ -797,7 +897,7 @@ $('jform').addEventListener('submit',async e=>{
  const r=await sb.rpc('join_staff',{p_code:$('jc').value});$('jgo').disabled=false;
  if(r.error){$('jerr').textContent=errTxt(r.error);return}
  if(!r.data){$('jerr').textContent='Ese código no es correcto.';return}
- $('jdlg').close();STAFF=true;renderClinic();toast('Ya eres personal de la clínica',null);location.hash='#clientes';
+ $('jdlg').close();await load();toast('Ya eres personal de '+(SCL?SCL.name:'la clínica'),null);location.hash='#clientes';
 });
 async function loadStaff(){
  const[c,l]=await Promise.all([sb.rpc('staff_code'),sb.rpc('list_staff')]);
@@ -818,12 +918,12 @@ $('clist').addEventListener('click',async e=>{
 });
 
 /* ---------- pantallas ---------- */
-const VIEWS={'#tareas':'t','#calendario':'c','#clinica':'v','#clientes':'p'};
+const VIEWS={'#tareas':'t','#calendario':'c','#clinica':'v','#clientes':'p','#clinicas':'a'};
 function route(){
- let v=VIEWS[location.hash]||'t';if(v==='p'&&!STAFF)v='t';
- for(const k of ['t','c','v','p'])$('v-'+k).hidden=k!==v;
+ let v=VIEWS[location.hash]||'t';if(v==='p'&&!STAFF)v='t';if(v==='a'&&!ADMIN)v='t';
+ for(const k of ['t','c','v','p','a'])$('v-'+k).hidden=k!==v;
  for(const a of document.querySelectorAll('#tabs a'))a.toggleAttribute('aria-current',a.dataset.v===v),a.dataset.v===v&&a.setAttribute('aria-current','page');
- if(v==='p')loadClients();
+ if(v==='p')loadClients();if(v==='a')loadAdmin();
  window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
