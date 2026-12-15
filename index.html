@@ -346,7 +346,12 @@ header.mini h1,header.mini .sum{padding-right:52px}
 .gbtn{display:flex!important;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:10px;text-decoration:none;text-align:center}
 .gbtn[hidden]{display:none!important}
 .gbtn[aria-disabled=true]{opacity:.5;pointer-events:none}
-.gmore{margin-top:14px}.gmore summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}
+.gmore{margin-top:10px}
+.gmore summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800;font-size:16px;text-align:center}
+.gmore summary::-webkit-details-marker{display:none}
+.gmore summary::after{content:'';width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .2s;flex:none}
+.gmore[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.gmore[open] summary{margin-bottom:4px}
 .gerr{background:#fdecec;color:#a3262b;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px}
 .gerr[hidden]{display:none}
 .asig{color:#2e7d4a;font-weight:800;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
@@ -400,7 +405,7 @@ header.mini h1,header.mini .sum{padding-right:52px}
   <div class="gerr" id="gerr" hidden></div>
   <button class="go gbtn" id="gconnect" type="button">Añadir a Google Calendar</button>
   <button class="sec gbtn del" id="gremove" type="button" hidden>Quitar de Google Calendar</button>
-  <details class="gmore"><summary><span>Otras formas (iPhone, Outlook, tareas sueltas)</span></summary>
+  <details class="gmore"><summary><span>Otras formas (iPhone, Outlook…)</span></summary>
    <a class="sec gbtn" id="gapple" href="#">Añadir al calendario del iPhone</a>
    <button class="sec gbtn" id="gcopy" type="button">Copiar enlace del calendario</button>
    <a class="sec gbtn" id="ggoogle" href="#" target="_blank" rel="noopener">Suscribirse desde Google en el ordenador</a>
