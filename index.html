@@ -309,7 +309,12 @@ details.card summary{cursor:pointer;min-height:32px;font-size:18px}
 .acct{position:fixed;z-index:20;top:max(10px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#14321e;display:grid;place-items:center;box-shadow:0 2px 8px rgba(10,60,25,.18);cursor:pointer}
 .acct[hidden]{display:none}
 .acct svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.hpet{margin-top:44px}
+.hpet{margin-top:0}
+header .pets{max-width:688px;margin:0 auto;scroll-snap-type:x mandatory}
+@media(max-width:800px){header .pets{margin-right:52px}}
+.pets button{flex:0 0 calc(50% - 4px)!important;min-width:0;scroll-snap-align:start;justify-content:flex-start}
+.pets button .pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pets .plus{justify-content:center!important}
 header.mini h1,header.mini .sum{padding-right:52px}
 .acc .sec,.acc .go{display:block;width:100%;margin-top:10px}
 .acc .sec[hidden]{display:none}
@@ -342,9 +347,9 @@ header.mini h1,header.mini .sum{padding-right:52px}
 <div id="app" hidden>
 <div class="view" id="v-t">
 <header>
+ <nav class="pets" id="pets" aria-label="Mascotas"></nav>
  <div class="hwrap">
   <div class="htxt">
-   <nav class="pets" id="pets" aria-label="Mascotas"></nav>
    <h1 id="pname">Mis Mascotas</h1>
    <p class="sum" id="sum"></p>
   </div>
@@ -709,7 +714,7 @@ const OPEN=new Set();
 function render(){
  const p=pet();
  if(p)CUR=p.id;
- $('pets').innerHTML=PETS.map(x=>`<button type="button" data-p="${x.id}" aria-pressed="${p&&x.id===p.id}"><span class="av" style="--pc:${x.color}">${PETSVG[x.species]}</span>${esc(x.name)}</button>`).join('')+`<button type="button" class="plus" data-p="+">+ Añadir</button>`;
+ $('pets').innerHTML=PETS.map(x=>`<button type="button" data-p="${x.id}" aria-pressed="${p&&x.id===p.id}"><span class="av" style="--pc:${x.color}">${PETSVG[x.species]}</span><span class="pn">${esc(x.name)}</span></button>`).join('')+`<button type="button" class="plus" data-p="+">+ Añadir</button>`;
  if(!p){
   $('pname').textContent='Mis Mascotas';$('sum').textContent='Hola'+(PROFILE.name?', '+PROFILE.name:'')+'. Empieza añadiendo tu mascota.';
   $('hpet').innerHTML=PETSVG.gato;$('hpet').style.setProperty('--pc','#fff');
