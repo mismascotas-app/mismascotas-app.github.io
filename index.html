@@ -306,6 +306,14 @@ details.card summary{cursor:pointer;min-height:32px;font-size:18px}
 #fform .rep{display:grid!important;grid-template-columns:auto 1fr 1.5fr!important;gap:10px;align-items:center;margin-top:8px}#fform .rep .lbl{font-weight:800}
 .tfoot{margin-top:22px}
 .tfoot[hidden]{display:none}
+.acct{position:fixed;z-index:20;top:max(10px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#14321e;display:grid;place-items:center;box-shadow:0 2px 8px rgba(10,60,25,.18);cursor:pointer}
+.acct[hidden]{display:none}
+.acct svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.hpet{margin-top:44px}
+header.mini h1,header.mini .sum{padding-right:52px}
+.acc .sec,.acc .go{display:block;width:100%;margin-top:10px}
+.acc .sec[hidden]{display:none}
+.acc #me{overflow-wrap:anywhere}
 .asig{color:#2e7d4a;font-weight:800;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .demo{background:#fff6d6;color:#5b4a00;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;margin-bottom:12px}
 </style>
@@ -373,7 +381,6 @@ details.card summary{cursor:pointer;min-height:32px;font-size:18px}
   <a class="sec" id="vmap" target="_blank" rel="noopener">Cómo llegar</a>
  </div>
  <div class="card"><h3>Avisos de la clínica</h3><p>Vacunas, revisiones y citas que te apunta la clínica.</p><div id="vav"></div></div>
- <div class="card"><h3>Tu cuenta</h3><p id="me"></p><button class="sec" id="petsbtn" type="button">Mis mascotas</button><button class="sec" id="joinbtn" type="button">Soy personal de una clínica</button><button class="sec" id="vchange" type="button">Cambiar de clínica</button><button class="sec" id="logout" type="button">Cerrar sesión</button></div>
 </main>
 </div>
 
@@ -479,6 +486,18 @@ details.card summary{cursor:pointer;min-height:32px;font-size:18px}
  </form>
 </dialog>
 
+<button class="acct" id="acct" type="button" aria-label="Mi cuenta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6"/></svg></button>
+<dialog id="adlg">
+ <form method="dialog" class="acc">
+  <h2>Mi cuenta</h2>
+  <p id="me"></p>
+  <button class="sec" id="petsbtn" type="button">Mis mascotas</button>
+  <button class="sec" id="joinbtn" type="button">Soy personal de una clínica</button>
+  <button class="sec" id="vchange" type="button">Cambiar de clínica</button>
+  <button class="sec" id="logout" type="button">Cerrar sesión</button>
+  <button class="go" id="ano" type="button">Cerrar</button>
+ </form>
+</dialog>
 <dialog id="mdlg">
  <form method="dialog">
   <h2>Mis mascotas</h2>
@@ -577,7 +596,7 @@ $('logout').addEventListener('click',async()=>{await sb.auth.signOut();localStor
 
 /* ---------- carga ---------- */
 async function start(session){
- ME=session.user;$('auth').hidden=true;$('app').hidden=false;
+ ME=session.user;$('auth').hidden=true;$('app').hidden=false;$('acct').hidden=false;
  try{const c=JSON.parse(localStorage.getItem('mm-cache')||'null');if(c&&c.uid===ME.id){({PETS,TASKS,LOGS,PROFILE,STAFF}=c);CL=c.CL||{};SCL=c.SCL||null;ADMIN=!!c.ADMIN;render()}}catch(e){}
  await load();route();
 }
@@ -881,7 +900,10 @@ $('vform').addEventListener('submit',async e=>{e.preventDefault();$('verr').text
  const r=await sb.rpc('choose_clinic',{p_slug:$('vslug').value});
  if(r.error){$('verr').textContent=errTxt(r.error);return}if(!r.data){$('verr').textContent='No hay ninguna clínica con ese código.';return}
  PROFILE.clinic_id=r.data;try{localStorage.setItem('mm-clinic',$('vslug').value.trim().toLowerCase())}catch(e){}await load();toast('Clínica guardada',null)});
-$('vchange').addEventListener('click',()=>{CL={};renderClinic();$('vslug').focus()});
+$('vchange').addEventListener('click',()=>{CL={};renderClinic();location.hash='#clinica';setTimeout(()=>$('vslug').focus(),100)});
+$('acct').addEventListener('click',()=>$('adlg').showModal());
+$('ano').addEventListener('click',()=>$('adlg').close());
+$('adlg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='ano')$('adlg').close()},true);
 
 /* ---------- datos de la clínica (personal) ---------- */
 const CF=['name','short','address','phone','whatsapp','hours','urgent','map'];
@@ -977,7 +999,7 @@ sb.auth.onAuthStateChange((ev,session)=>{
  if(session&&!started){started=true;setTimeout(()=>start(session),0)}
  if(!session&&ev==='SIGNED_OUT'){started=false}
 });
-sb.auth.getSession().then(({data})=>{if(!data.session){$('auth').hidden=false;$('app').hidden=true}});
+sb.auth.getSession().then(({data})=>{if(!data.session){$('auth').hidden=false;$('app').hidden=true;$('acct').hidden=true}});
 setInterval(()=>{if(!document.hidden&&ME)load()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ME)load()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
