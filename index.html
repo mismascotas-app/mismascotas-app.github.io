@@ -344,6 +344,7 @@ header.mini h1,header.mini .sum{padding-right:52px}
 .gl a svg{width:16px;height:16px}
 #gics{width:100%;margin-top:10px}
 .gbtn{display:flex!important;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:10px;text-decoration:none;text-align:center}
+.gbtn[hidden]{display:none!important}
 .gbtn[aria-disabled=true]{opacity:.5;pointer-events:none}
 .gmore{margin-top:14px}.gmore summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}
 .gerr{background:#fdecec;color:#a3262b;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px}
@@ -398,6 +399,7 @@ header.mini h1,header.mini .sum{padding-right:52px}
   <p id="gstat">Pon todas las tareas de tus mascotas en tu Google Calendar, con aviso en el móvil.</p>
   <div class="gerr" id="gerr" hidden></div>
   <button class="go gbtn" id="gconnect" type="button">Añadir a Google Calendar</button>
+  <button class="sec gbtn del" id="gremove" type="button" hidden>Quitar de Google Calendar</button>
   <details class="gmore"><summary><span>Otras formas (iPhone, Outlook, tareas sueltas)</span></summary>
    <a class="sec gbtn" id="gapple" href="#">Añadir al calendario del iPhone</a>
    <button class="sec gbtn" id="gcopy" type="button">Copiar enlace del calendario</button>
@@ -619,8 +621,8 @@ let UNDO={};try{UNDO=JSON.parse(localStorage.getItem('mm-undo')||'{}')||{}}catch
 const saveUndo=()=>{try{localStorage.setItem('mm-undo',JSON.stringify(UNDO))}catch(e){}};
 
 /* ---------- avisos ---------- */
-function toast(t,fn){
- undoFn=fn;$('toasttxt').textContent=t;$('undo').style.display=fn?'':'none';$('toast').classList.toggle('solo',!fn);
+function toast(t,fn,label){
+ undoFn=fn;$('toasttxt').textContent=t;$('undo').textContent=label||'Deshacer';$('undo').style.display=fn?'':'none';$('toast').classList.toggle('solo',!fn);
  $('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),5000);
 }
 $('undo').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('toast').classList.remove('on')});
@@ -874,10 +876,10 @@ $('treset').addEventListener('click',async()=>{const p=pet();if(!p)return;
  const rows=(DEFAULTS[p.species]||[]).map(([n,ic,d,m],k)=>({pet_id:p.id,name:n,icon:ic,every_days:d,multi:!!m,sort:k}));
  const t=await sb.from('tasks').insert(rows).select();
  TASKS=TASKS.filter(x=>!own.includes(x.id)).concat(t.data||[]);LOGS=LOGS.filter(l=>!own.includes(l.task_id));
- for(const id of own)delete UNDO[id];saveUndo();OPEN.clear();render();toast(t.error?'Restablecido a medias: '+errTxt(t.error):'Datos de '+p.name+' restablecidos',null)});
+ for(const id of own)delete UNDO[id];saveUndo();OPEN.clear();render();if(t.error)toast('Restablecido a medias: '+errTxt(t.error),null);else gAfterChange('Datos de '+p.name+' restablecidos')});
 $('pdel').addEventListener('click',async()=>{if(!pEdit||!confirm('¿Borrar a '+pEdit.name+' y todas sus tareas? No se puede deshacer.'))return;
  const r=await sb.from('pets').delete().eq('id',pEdit.id);if(r.error){$('perr').textContent=errTxt(r.error);return}
- PETS=PETS.filter(p=>p.id!==pEdit.id);TASKS=TASKS.filter(t=>t.pet_id!==pEdit.id);LOGS=LOGS.filter(l=>l.pet_id!==pEdit.id);CUR='';$('pdlg').close();render();toast('Mascota borrada',null)});
+ PETS=PETS.filter(p=>p.id!==pEdit.id);TASKS=TASKS.filter(t=>t.pet_id!==pEdit.id);LOGS=LOGS.filter(l=>l.pet_id!==pEdit.id);CUR='';$('pdlg').close();render();gAfterChange('Mascota borrada')});
 $('petsbtn').addEventListener('click',()=>{
  $('mlist').innerHTML=PETS.map(p=>`<button type="button" class="cl-p" data-p="${p.id}"><span class="av" style="--pc:${p.color}">${PETSVG[p.species]}</span><span><b>${esc(p.name)}</b><small>${SPN[p.species]||''}</small></span><span class="n">Editar</span></button>`).join('')||'<p>Aún no tienes mascotas.</p>';
  $('mdlg').showModal()});
@@ -1027,7 +1029,7 @@ const gKey=()=>'mm-gcal-'+(ME?ME.id:'');
 const gInfo=()=>{try{return JSON.parse(localStorage.getItem(gKey())||'null')}catch(e){return null}};
 function gStatus(){const g=gInfo();
  $('gstat').textContent=g&&g.at?'Conectado. Última actualización: '+new Date(g.at).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'. Pulsa para actualizar si has cambiado algo.':'Pon todas las tareas de tus mascotas en tu Google Calendar, con aviso en el móvil.';
- $('gconnect').textContent=gBusy?'Actualizando…':(g&&g.at?'Actualizar Google Calendar':'Añadir a Google Calendar');$('gconnect').disabled=gBusy}
+ $('gconnect').textContent=gBusy?'Un momento…':(g&&g.at?'Actualizar Google Calendar':'Añadir a Google Calendar');$('gconnect').disabled=gBusy;$('gremove').hidden=!(g&&g.at);$('gremove').disabled=gBusy}
 async function gApi(path,opt){const r=await fetch('https://www.googleapis.com/calendar/v3'+path,Object.assign({},opt||{},{headers:{Authorization:'Bearer '+gTok,'Content-Type':'application/json'}}));
  if(r.status===401){gTok=null;throw new Error('Google ha cerrado la conexión. Vuelve a pulsar el botón.')}
  return r}
@@ -1057,16 +1059,32 @@ async function gSync(){
  }catch(err){$('gerr').textContent=err.message||String(err);$('gerr').hidden=false}
  finally{gBusy=false;gStatus()}
 }
-$('gconnect').addEventListener('click',()=>{
+let gNext=null;
+function gWithToken(fn){
  if(gBusy)return;
- if(gTok&&Date.now()<gTokExp){gSync();return}
+ if(gTok&&Date.now()<gTokExp){fn();return}
+ gNext=fn;
  if(!window.google||!google.accounts||!google.accounts.oauth2){$('gerr').textContent='No se ha podido cargar Google. Revisa la conexión y vuelve a intentarlo.';$('gerr').hidden=false;return}
  if(!gClient)gClient=google.accounts.oauth2.initTokenClient({client_id:GCLIENT,scope:GSCOPE,callback:r=>{
   if(r.error){$('gerr').textContent='No se ha dado permiso en Google.';$('gerr').hidden=false;return}
-  gTok=r.access_token;gTokExp=Date.now()+((r.expires_in||3600)-60)*1000;gSync()},
+  gTok=r.access_token;gTokExp=Date.now()+((r.expires_in||3600)-60)*1000;const f=gNext||gSync;gNext=null;f()},
   error_callback:e=>{if(e&&e.type!=='popup_closed'){$('gerr').textContent='No se ha podido abrir Google ('+(e.type||'error')+').';$('gerr').hidden=false}}});
  gClient.requestAccessToken({prompt:gInfo()?'':'consent',login_hint:ME&&ME.email||undefined});
-});
+}
+$('gconnect').addEventListener('click',()=>gWithToken(gSync));
+async function gRemove(){const g=gInfo();if(!g)return;gBusy=true;gStatus();$('gerr').hidden=true;
+ try{const r=await gApi('/calendars/'+encodeURIComponent(g.cid),{method:'DELETE'});
+  if(!r.ok&&r.status!==404&&r.status!==410)throw new Error('Google no dejó borrar el calendario ('+r.status+').');
+  localStorage.removeItem(gKey());toast('Quitado de Google Calendar',null)}
+ catch(err){$('gerr').textContent=err.message||String(err);$('gerr').hidden=false}
+ finally{gBusy=false;gStatus()}}
+$('gremove').addEventListener('click',()=>{if(!confirm('¿Quitar el calendario «Mis Mascotas» de tu Google Calendar? Se borran allí todas sus tareas. En la app no se borra nada.'))return;gWithToken(gRemove)});
+/* tras restablecer o borrar: poner Google al día (o pedir un toque si hace falta permiso) */
+function gAfterChange(msg){
+ if(!gInfo()){toast(msg,null);return}
+ if(gTok&&Date.now()<gTokExp){toast(msg+'. Actualizando Google Calendar…',null);gSync();return}
+ toast(msg+'. Falta ponerlo al día en Google Calendar.',()=>gWithToken(gSync),'Actualizar');
+ clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),12000)}
 /* si sigue conectado (menos de una hora), se pone al día solo al cambiar algo */
 let gAutoT=0;const gAuto=()=>{if(gTok&&Date.now()<gTokExp&&gInfo()){clearTimeout(gAutoT);gAutoT=setTimeout(()=>{if(!gBusy)gSync()},4000)}};
 
