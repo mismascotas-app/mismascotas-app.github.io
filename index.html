@@ -334,6 +334,15 @@ header.mini h1,header.mini .sum{padding-right:52px}
 .chk2 input[type=checkbox]{-webkit-appearance:none;appearance:none;width:26px!important;height:26px!important;min-height:0!important;flex:none;padding:0!important;border-radius:8px!important;border:2px solid #a9c4ae!important;background:#fff!important;display:grid;place-items:center;cursor:pointer;margin:0}
 .chk2 input[type=checkbox]:checked{background:#2e7d4a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat!important;border-color:#2e7d4a!important}
 .chk2{cursor:pointer}
+.gcal{margin-top:16px}
+.gl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.gl:first-child{border-top:0}
+.gl .ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--track)}
+.gl .ico svg{width:26px;height:26px}
+.gl span.t{flex:1;min-width:0}.gl b{display:block}.gl small{color:var(--soft)}
+.gl a{flex:none;min-height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#1f5a35;font-weight:800;font-size:13px;text-decoration:none}
+.gl a svg{width:16px;height:16px}
+#gics{width:100%;margin-top:10px}
 .asig{color:#2e7d4a;font-weight:800;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .demo{background:#fff6d6;color:#5b4a00;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;margin-bottom:12px}
 </style>
@@ -384,6 +393,12 @@ header.mini h1,header.mini .sum{padding-right:52px}
   <div class="key" id="ckey"></div>
   <div class="grid" id="cgrid"></div>
   <div class="detail" id="cdetail" aria-live="polite"></div>
+ </section>
+ <section class="card gcal" id="gcal">
+  <h3>Añadir a tu calendario</h3>
+  <p>Pon las tareas de <span id="gpet">tu mascota</span> en Google Calendar para que te avise el móvil. Se añaden de una en una y se repiten solas.</p>
+  <div id="glist"></div>
+  <button class="sec" id="gics" type="button">Descargar todas (iPhone, Outlook…)</button>
  </section>
 </main>
 </div>
@@ -933,9 +948,52 @@ $('hpet').addEventListener('click',e=>{
  clearTimeout(loveT);loveP=p;loveT=setTimeout(()=>giveLove(loveP),1200);
 });
 
+/* ---------- Google Calendar ---------- */
+const ymd=d=>d.replace(/-/g,'');
+function rrule(n){n=Number(n);if(!n)return'';
+ if(n%365===0)return'FREQ=YEARLY;INTERVAL='+n/365;
+ if(n%30===0)return'FREQ=MONTHLY;INTERVAL='+n/30;
+ if(n%7===0)return'FREQ=WEEKLY;INTERVAL='+n/7;
+ if(n===3.5)return'FREQ=WEEKLY;BYDAY=MO,TH';
+ return'FREQ=DAILY;INTERVAL='+Math.max(1,Math.round(n))}
+function calEvents(p){
+ const t0=today();
+ return tasksOf(p).filter(t=>t.icon!=='carino').map(t=>{const i=info(t);
+  if(i.once){if(i.done)return null;return{t,start:t.due,rule:''}}
+  if(!t.every_days)return null;
+  let start=i.next&&i.next>t0?i.next:t0;
+  return{t,start,rule:rrule(t.every_days)}}).filter(Boolean)}
+const evTitle=(p,t)=>p.name+': '+t.name;
+const evText=t=>(t.from_clinic?'Aviso de tu clínica. ':'')+(t.every_days?everyTxt(t.every_days)+'. ':'')+(t.note?t.note+'. ':'')+'Apúntalo en Mis Mascotas: '+BASE_URL;
+function gLink(p,e){
+ const u=new URL('https://calendar.google.com/calendar/render');
+ u.searchParams.set('action','TEMPLATE');u.searchParams.set('text',evTitle(p,e.t));
+ u.searchParams.set('dates',ymd(e.start)+'/'+ymd(addDays(e.start,1)));
+ u.searchParams.set('details',evText(e.t));
+ if(e.rule)u.searchParams.set('recur','RRULE:'+e.rule);
+ return u.toString()}
+function renderGcal(){
+ const p=pet();$('gcal').hidden=!p;if(!p)return;$('gpet').textContent=p.name;
+ const ev=calEvents(p);
+ $('glist').innerHTML=ev.map(e=>`<div class="gl"><span class="ico">${ICONS[e.t.icon]||ICONS.otra}</span><span class="t"><b>${esc(e.t.name)}</b><small>${e.rule?esc(everyTxt(e.t.every_days))+' · desde '+fmt(e.start):'Solo una vez · el '+fmt(e.start)}</small></span><a href="${esc(gLink(p,e))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Google</a></div>`).join('')
+  ||'<p>Esta mascota no tiene tareas con fecha o frecuencia. Ponles frecuencia y aparecerán aquí.</p>';
+ $('gics').hidden=!ev.length;
+}
+$('gics').addEventListener('click',()=>{const p=pet();if(!p)return;
+ const esc2=x=>String(x).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+ const now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mis Mascotas//ES','CALSCALE:GREGORIAN'];
+ for(const e of calEvents(p)){L.push('BEGIN:VEVENT','UID:'+e.t.id+'@mismascotas','DTSTAMP:'+now,'DTSTART;VALUE=DATE:'+ymd(e.start),'DTEND;VALUE=DATE:'+ymd(addDays(e.start,1)),'SUMMARY:'+esc2(evTitle(p,e.t)),'DESCRIPTION:'+esc2(evText(e.t)));
+  if(e.rule)L.push('RRULE:'+e.rule);L.push('END:VEVENT')}
+ L.push('END:VCALENDAR');
+ const blob=new Blob([L.join('\r\n')],{type:'text/calendar'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=p.name.replace(/[^\p{L}\p{N}]+/gu,'-')+'-tareas.ics';document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)});
+
 /* ---------- calendario ---------- */
 let calM=(()=>{const d=new Date();return{y:d.getFullYear(),m:d.getMonth()}})(),calSel=today();
 function renderCal(){
+ renderGcal();
  const p=pet(),t0=today(),{y,m}=calM,ev={},add=(d,o)=>{(ev[d]=ev[d]||[]).push(o)};
  const ts=p?tasksOf(p):[];
  for(const t of ts){const i=info(t);const seen=new Set();
