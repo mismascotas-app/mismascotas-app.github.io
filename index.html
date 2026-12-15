@@ -343,6 +343,11 @@ header.mini h1,header.mini .sum{padding-right:52px}
 .gl a{flex:none;min-height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#1f5a35;font-weight:800;font-size:13px;text-decoration:none}
 .gl a svg{width:16px;height:16px}
 #gics{width:100%;margin-top:10px}
+.gbtn{display:flex!important;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:10px;text-decoration:none;text-align:center}
+.gbtn[aria-disabled=true]{opacity:.5;pointer-events:none}
+.gmore{margin-top:14px}.gmore summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}
+.gerr{background:#fdecec;color:#a3262b;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px}
+.gerr[hidden]{display:none}
 .asig{color:#2e7d4a;font-weight:800;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .demo{background:#fff6d6;color:#5b4a00;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;margin-bottom:12px}
 </style>
@@ -396,9 +401,15 @@ header.mini h1,header.mini .sum{padding-right:52px}
  </section>
  <section class="card gcal" id="gcal">
   <h3>Añadir a tu calendario</h3>
-  <p>Pon las tareas de <span id="gpet">tu mascota</span> en Google Calendar para que te avise el móvil. Se añaden de una en una y se repiten solas.</p>
-  <div id="glist"></div>
-  <button class="sec" id="gics" type="button">Descargar todas (iPhone, Outlook…)</button>
+  <p>Añade de una vez el calendario de todas tus mascotas. Se actualiza solo cuando cambias algo en la app (Google tarda unas horas en verlo).</p>
+  <div class="gerr" id="gerr" hidden></div>
+  <a class="go gbtn" id="ggoogle" href="#" target="_blank" rel="noopener">Añadir a Google Calendar</a>
+  <a class="sec gbtn" id="gapple" href="#">Añadir al calendario del iPhone</a>
+  <button class="sec gbtn" id="gcopy" type="button">Copiar enlace del calendario</button>
+  <details class="gmore"><summary>Añadir tareas sueltas de <span id="gpet">tu mascota</span></summary>
+   <div id="glist"></div>
+   <button class="sec" id="gics" type="button">Descargar estas tareas (archivo .ics)</button>
+  </details>
  </section>
 </main>
 </div>
@@ -972,8 +983,21 @@ function gLink(p,e){
  u.searchParams.set('details',evText(e.t));
  if(e.rule)u.searchParams.set('recur','RRULE:'+e.rule);
  return u.toString()}
+let CALTOK=null,calTokBusy=false;
+const feedUrl=()=>CFG.url+'/rest/v1/rpc/ics?token='+CALTOK+'&apikey='+CFG.key;
+function setFeedLinks(){const ok=!!CALTOK;
+ for(const id of ['ggoogle','gapple','gcopy'])$(id).setAttribute('aria-disabled',String(!ok));
+ if(!ok)return;
+ $('ggoogle').href='https://calendar.google.com/calendar/r?cid='+encodeURIComponent(feedUrl());
+ $('gapple').href='webcal://'+feedUrl().replace(/^https?:\/\//,'')}
+async function loadCalTok(){if(CALTOK||calTokBusy||!ME)return;calTokBusy=true;
+ const r=await sb.rpc('my_cal_token');calTokBusy=false;
+ if(r.error||!r.data){$('gerr').textContent='El calendario para suscribirse aún no está activado.';$('gerr').hidden=false;return}
+ CALTOK=r.data;$('gerr').hidden=true;setFeedLinks()}
+$('gcopy').addEventListener('click',async()=>{if(!CALTOK)return;try{await navigator.clipboard.writeText(feedUrl());toast('Enlace copiado',null)}catch(e){prompt('Copia este enlace:',feedUrl())}});
 function renderGcal(){
- const p=pet();$('gcal').hidden=!p;if(!p)return;$('gpet').textContent=p.name;
+ const p=pet();setFeedLinks();if(ME&&!CALTOK)loadCalTok();
+ $('gcal').hidden=!p;if(!p)return;$('gpet').textContent=p.name;
  const ev=calEvents(p);
  $('glist').innerHTML=ev.map(e=>`<div class="gl"><span class="ico">${ICONS[e.t.icon]||ICONS.otra}</span><span class="t"><b>${esc(e.t.name)}</b><small>${e.rule?esc(everyTxt(e.t.every_days))+' · desde '+fmt(e.start):'Solo una vez · el '+fmt(e.start)}</small></span><a href="${esc(gLink(p,e))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Google</a></div>`).join('')
   ||'<p>Esta mascota no tiene tareas con fecha o frecuencia. Ponles frecuencia y aparecerán aquí.</p>';
