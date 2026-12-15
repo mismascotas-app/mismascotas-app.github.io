@@ -302,6 +302,7 @@ details.card summary{cursor:pointer;min-height:32px;font-size:18px}
 .hpet,.pets button .av,.cl-p .av{background:#2e7d4a!important}
 .st.new{color:#2e7d4a}
 #psp{flex-wrap:wrap}
+#fform .rep{display:grid!important;grid-template-columns:auto 1fr 1.5fr!important;gap:10px;align-items:center;margin-top:8px}#fform .rep .lbl{font-weight:800}
 .asig{color:#2e7d4a;font-weight:800;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .demo{background:#fff6d6;color:#5b4a00;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;margin-bottom:12px}
 </style>
@@ -438,6 +439,15 @@ details.card summary{cursor:pointer;min-height:32px;font-size:18px}
  </form>
 </dialog>
 
+<dialog id="fdlg">
+ <form id="fform" method="dialog">
+  <h2>¿Cada cuánto?</h2>
+  <p id="ftask"></p>
+  <div class="rep"><span class="lbl">Cada</span><input id="fe" type="number" min="1" max="999" value="1" inputmode="numeric" aria-label="Cada cuánto"><select id="fu" aria-label="Unidad"><option value="d">días</option><option value="w">semanas</option><option value="m">meses</option><option value="y">años</option></select></div>
+  <div class="err" id="ferr"></div>
+  <div class="row"><button class="sec" id="fno" type="button">Cancelar</button><button class="go" type="submit">Guardar</button></div>
+ </form>
+</dialog>
 <dialog id="xdlg">
  <form id="xform" method="dialog">
   <h2 id="xtitle">Nueva tarea</h2>
@@ -712,12 +722,13 @@ $('list').addEventListener('click',async e=>{
  const b=e.target.closest('button[data-a],.asig');if(!b)return;
  if(b.dataset.a==='newpet'){openPet(null);return}
  const card=b.closest('.task'),t=TASKS.find(x=>x.id===card.dataset.id);if(!t)return;
- const a=b.dataset.a||'xedit';
+ const a=b.dataset.a||'freq';
  if(a==='done')mark(t,today(),'');
  else if(a==='toggle'){OPEN.has(t.id)?OPEN.delete(t.id):OPEN.add(t.id);render()}
  else if(a==='save'){const v=card.querySelector('input[type=date]').value,h=card.querySelector('input[type=time]').value;if(okDate(v)&&v<=today())mark(t,v,h||'12:00')}
  else if(a==='undo1')undo(t,false);
  else if(a==='xedit')openTask(t,null);
+ else if(a==='freq')openFreq(t);
  else if(a==='xdel'){if(!confirm('¿Borrar la tarea «'+t.name+'» y su historial?'))return;
   const r=await sb.from('tasks').delete().eq('id',t.id);if(r.error){toast(errTxt(r.error),null);return}
   TASKS=TASKS.filter(x=>x.id!==t.id);LOGS=LOGS.filter(l=>l.task_id!==t.id);render();toast('Tarea borrada',null)}
@@ -791,6 +802,16 @@ $('xform').addEventListener('submit',async e=>{
  if(xClinic&&xPet.owner!==ME.id){toast('Aviso guardado',null);loadClients();return}
  if(xEdit)Object.assign(xEdit,r.data);else TASKS.push(r.data);render();toast(xEdit?'Tarea cambiada':'Tarea añadida',null);
 });
+
+/* ---------- solo la frecuencia ---------- */
+let fTask=null;
+function openFreq(t){fTask=t;$('ftask').textContent=t.name;$('fe').value=1;$('fu').value='d';$('ferr').textContent='';$('fdlg').showModal();$('fe').focus()}
+$('fno').addEventListener('click',()=>$('fdlg').close());
+$('fform').addEventListener('submit',async e=>{e.preventDefault();if(!fTask)return;
+ const n=Math.max(1,Math.min(999,parseInt($('fe').value,10)||1)),every=n*({d:1,w:7,m:30,y:365}[$('fu').value]);
+ const r=await sb.from('tasks').update({every_days:every}).eq('id',fTask.id).select().single();
+ if(r.error){$('ferr').textContent=errTxt(r.error);return}
+ Object.assign(fTask,r.data);$('fdlg').close();render();toast(fTask.name+': '+everyTxt(every).toLowerCase(),null)});
 
 /* ---------- calendario ---------- */
 let calM=(()=>{const d=new Date();return{y:d.getFullYear(),m:d.getMonth()}})(),calSel=today();
