@@ -372,7 +372,7 @@ details.card summary{cursor:pointer;min-height:32px;font-size:18px}
   <a class="sec" id="vmap" target="_blank" rel="noopener">Cómo llegar</a>
  </div>
  <div class="card"><h3>Avisos de la clínica</h3><p>Vacunas, revisiones y citas que te apunta la clínica.</p><div id="vav"></div></div>
- <div class="card"><h3>Tu cuenta</h3><p id="me"></p><button class="sec" id="petsbtn" type="button">Mis mascotas</button><button class="sec" id="joinbtn" type="button">Soy personal de una clínica</button><button class="sec" id="vchange" type="button">Cambiar de clínica</button><button class="sec" id="adminbtn" type="button" hidden>Ser administrador de la plataforma</button><button class="sec" id="logout" type="button">Cerrar sesión</button></div>
+ <div class="card"><h3>Tu cuenta</h3><p id="me"></p><button class="sec" id="petsbtn" type="button">Mis mascotas</button><button class="sec" id="joinbtn" type="button">Soy personal de una clínica</button><button class="sec" id="vchange" type="button">Cambiar de clínica</button><button class="sec" id="logout" type="button">Cerrar sesión</button></div>
 </main>
 </div>
 
@@ -874,7 +874,6 @@ function renderClinic(){
  $('me').textContent=(PROFILE.name?PROFILE.name+' · ':'')+(ME?ME.email:'')+(STAFF?' · Personal de '+(SCL?SCL.name:'la clínica'):'')+(ADMIN?' · Administrador':'');
  document.querySelector('#tabs [data-v=p]').hidden=!STAFF;$('joinbtn').hidden=STAFF;document.querySelector('#tabs [data-v=a]').hidden=!ADMIN;$('tabs').style.setProperty('--n',3+(STAFF?1:0)+(ADMIN?1:0));
  $('authsub').textContent=CL.name?'Con '+CL.name:'';
- if(!ADMIN&&ME)sb.rpc('admin_free').then(r=>{$('adminbtn').hidden=!r.data});else $('adminbtn').hidden=true;
 }
 
 $('vform').addEventListener('submit',async e=>{e.preventDefault();$('verr').textContent='';
@@ -882,8 +881,6 @@ $('vform').addEventListener('submit',async e=>{e.preventDefault();$('verr').text
  if(r.error){$('verr').textContent=errTxt(r.error);return}if(!r.data){$('verr').textContent='No hay ninguna clínica con ese código.';return}
  PROFILE.clinic_id=r.data;try{localStorage.setItem('mm-clinic',$('vslug').value.trim().toLowerCase())}catch(e){}await load();toast('Clínica guardada',null)});
 $('vchange').addEventListener('click',()=>{CL={};renderClinic();$('vslug').focus()});
-$('adminbtn').addEventListener('click',async()=>{if(!confirm('¿Hacerte administrador de la plataforma? Solo puede hacerlo la primera persona.'))return;
- const r=await sb.rpc('claim_admin');if(r.error||!r.data){toast('Ya hay un administrador',null);return}ADMIN=true;renderClinic();toast('Ya eres administrador',null);location.hash='#clinicas'});
 
 /* ---------- datos de la clínica (personal) ---------- */
 const CF=['name','short','address','phone','whatsapp','hours','urgent','map'];
