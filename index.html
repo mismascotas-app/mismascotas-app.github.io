@@ -314,7 +314,9 @@ dialog select{font:inherit;font-size:16px;min-height:46px;padding:0 10px;border:
 details.card summary{cursor:pointer;min-height:32px;font-size:18px}
 .st.new{color:#2e7d4a}
 #psp{flex-wrap:wrap;margin-bottom:10px}
-#pcol{gap:10px;margin:2px 0 14px}
+#pcol{display:grid!important;grid-template-columns:repeat(6,1fr);gap:8px;margin:2px 0 14px}
+#pcol button{width:auto!important;min-width:0;min-height:0!important;height:auto!important;aspect-ratio:1;padding:0!important;border-radius:12px}
+#pcol button[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink)}
 #pdelw[hidden]{display:none!important}
 #fform .rep{display:grid!important;grid-template-columns:auto 1fr 1.5fr!important;gap:10px;align-items:center;margin-top:8px}#fform .rep .lbl{font-weight:800}
 .tfoot{margin-top:22px}
@@ -619,7 +621,11 @@ const fmt=s=>parse(s).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',
 const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
 const SPN={gato:'Gato',perro:'Perro',hamster:'Hámster',conejo:'Conejo',ave:'Ave',pez:'Pez',reptil:'Reptil',anfibio:'Anfibio'};
-const PCOL=['#2e7d4a','#8fd19e','#f4a3a8','#b9e4a8','#d3c1f0','#f0b48a'];
+const PCOL=['#2e7d4a','#00897b','#1f6fb2','#6a3fa0','#c2185b','#e53935',
+ '#f08a3c','#f6c445','#8d6e63','#455a64','#2b2b2b','#a3b18a',
+ '#8fd19e','#9fe3d8','#bfe3f7','#d3c1f0','#f4a3a8','#f8c8dc',
+ '#b9e4a8','#fff1a8','#f0b48a','#d7c4b0','#cfd8dc','#ffd6a5'];
+const PCOLN={'#2e7d4a':'Verde oscuro','#00897b':'Verde azulado','#1f6fb2':'Azul','#6a3fa0':'Morado','#c2185b':'Fucsia','#e53935':'Rojo','#f08a3c':'Naranja','#f6c445':'Amarillo','#8d6e63':'Marrón','#455a64':'Gris azulado','#2b2b2b':'Negro','#a3b18a':'Verde oliva','#8fd19e':'Verde menta','#9fe3d8':'Turquesa claro','#bfe3f7':'Azul cielo','#d3c1f0':'Lila','#f4a3a8':'Rosa','#f8c8dc':'Rosa claro','#b9e4a8':'Verde claro','#fff1a8':'Amarillo claro','#f0b48a':'Melocotón','#d7c4b0':'Beis','#cfd8dc':'Gris claro','#ffd6a5':'Crema'};
 const TCOL=['#2f8a4c','#8a5a2e','#d16ba5','#0e918a','#6f6f6f','#7b4fa0','#1f3a8a','#c99a06','#00838f','#e07a1f'];
 const CLINIC_COL='#1f5a35';
 const DEFAULTS={
@@ -875,7 +881,7 @@ $('list').addEventListener('click',async e=>{
 /* ---------- mascotas ---------- */
 let pEdit=null,pSp='gato',pCol=PCOL[0];
 function drawPet(){for(const b of $('psp').children)b.setAttribute('aria-pressed',String(b.dataset.s===pSp));
- $('pcol').innerHTML=PCOL.map(c=>`<button type="button" data-c="${c}" aria-label="Color" aria-pressed="${c===pCol}" style="background:${c};width:46px"></button>`).join('')}
+ $('pcol').innerHTML=(PCOL.includes(pCol)?PCOL:PCOL.concat(pCol)).map(c=>`<button type="button" data-c="${c}" aria-label="${PCOLN[c]||'Color'}" title="${PCOLN[c]||''}" aria-pressed="${c===pCol}" style="background:${c}"></button>`).join('')}
 function openPet(p){pEdit=p;$('ptitle').textContent=p?'Editar mascota':'Nueva mascota';$('pinfo').hidden=!!p;$('pn').value=p?p.name:'';
  pSp=p?p.species:'gato';pCol=p?p.color:PCOL[0];$('perr').textContent='';$('pdelw').hidden=!p;drawPet();$('mdlg').open&&$('mdlg').close();$('pdlg').showModal()}
 $('psp').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!pEdit){pSp=b.dataset.s;drawPet()}});
