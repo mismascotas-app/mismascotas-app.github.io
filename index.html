@@ -235,6 +235,11 @@ dialog select{font:inherit;font-size:16px;min-height:46px;padding:0 10px;border:
 .err{color:var(--late);font-weight:700;font-size:14px;min-height:20px;margin-top:8px}
 
 /* ---- Mis Mascotas ---- */
+.pwbox{position:relative}
+.pwbox input{padding-right:52px!important}
+.pweye{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:46px;height:46px;border:0;background:none;color:var(--soft);display:grid;place-items:center;cursor:pointer;border-radius:10px}
+.pweye svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pweye:focus-visible{outline:3px solid var(--ok);outline-offset:-3px}
 .tabs{grid-template-columns:repeat(var(--n,3),1fr)!important}
 .tabs a[hidden]{display:none!important}
 .pets{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
@@ -1249,6 +1254,19 @@ sb.auth.getSession().then(({data})=>{if(!data.session){$('auth').hidden=false;$(
 setInterval(()=>{if(!document.hidden&&ME)load()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ME)load()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---- ojo para ver la contraseña ---- */
+{
+ const EYE='<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+ const EYE_OFF='<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>';
+ for(const inp of document.querySelectorAll('input[type=password]')){
+  const box=document.createElement('div');box.className='pwbox';inp.parentNode.insertBefore(box,inp);box.appendChild(inp);
+  const b=document.createElement('button');b.type='button';b.className='pweye';b.innerHTML=EYE;b.setAttribute('aria-label','Mostrar contraseña');b.setAttribute('aria-pressed','false');
+  b.addEventListener('click',()=>{const show=inp.type==='password';inp.type=show?'text':'password';b.innerHTML=show?EYE_OFF:EYE;
+   b.setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');b.setAttribute('aria-pressed',String(show));inp.focus()});
+  box.appendChild(b);
+ }
+}
 
 }
 </script>
