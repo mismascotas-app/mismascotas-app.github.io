@@ -811,7 +811,7 @@ function render(){
     <button class="rowbtn" data-a="toggle" aria-expanded="${op}"><span class="ico">${ICONS[t.icon]||ICONS.otra}</span><span class="tt"><b>${esc(t.name)}</b><small>${sub}</small></span><span class="st ${cls}">${txt}</span></button>
     <button class="chk${didToday?' did':''}" data-a="done" aria-label="${didToday&&t.multi?'Apuntar otra vez':'Hecho hoy'}: ${esc(t.name)}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
    </div>
-   <div class="bar"><i style="width:${i.none?0:(i.pct??(didToday?100:0))}%"></i></div>
+   <div class="bar"><i style="width:${didToday?100:0}%"></i></div>
    <div class="more">
     <p class="what">${t.from_clinic?'Te lo ha apuntado tu clínica. ':''}${t.every_days?esc(everyTxt(t.every_days))+(t.from_clinic?'':'. <span class="asig">Cambiar frecuencia</span>'):t.due?'':'Frecuencia: '+(t.from_clinic?'por asignar':'<span class="asig">por asignar</span>')}${t.multi?' · Se puede hacer varias veces al día':''}${t.note&&!i.once?' · '+esc(t.note):''}</p>
     ${reps}
