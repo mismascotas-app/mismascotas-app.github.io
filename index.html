@@ -235,6 +235,31 @@ dialog select{font:inherit;font-size:16px;min-height:46px;padding:0 10px;border:
 .err{color:var(--late);font-weight:700;font-size:14px;min-height:20px;margin-top:8px}
 
 /* ---- Mis Mascotas ---- */
+.tabs a{position:relative}
+.tbadge{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--late);color:#fff;font:800 11px/18px Nunito,sans-serif;text-align:center}
+.tbadge[hidden]{display:none}
+.sadd label{display:block;font-weight:800;margin-bottom:8px}
+.sadd .err:empty{display:none}.sadd .err{margin-top:8px}
+.srow{display:grid;grid-template-columns:1fr auto;gap:8px}
+.srow input{font:inherit;font-size:16px;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+.srow .go{padding:0 18px}
+.soff{background:var(--card);border:1px dashed var(--late);color:var(--late);border-radius:16px;padding:14px;margin-bottom:14px;font-weight:700}
+.slist{margin-bottom:14px}
+.sitem{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 10px}
+.sitem .schk{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;display:grid;place-items:center;color:var(--soft)}
+.sitem .schk svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.35}
+.sitem .sn{flex:1;font-weight:800;font-size:17px;line-height:1.25}
+.sitem .sn small{display:block;font-weight:700;font-size:13px;color:var(--soft)}
+.sitem .sx{flex:none;width:40px;height:40px;border:0;background:none;color:var(--soft);font-size:24px;line-height:1;border-radius:10px}
+.sitem.done .sn{text-decoration:line-through;color:var(--soft)}
+.sitem.done .schk{background:var(--ok);border-color:var(--ok);color:#fff}.sitem.done .schk svg{opacity:1}
+.sempty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:16px;text-align:center;color:var(--soft);font-weight:700}
+.sg{margin-top:12px}.sg>b{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:8px}
+.sg>b .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--pc)}.sg>b .av svg{width:20px;height:20px}
+.schips{display:flex;flex-wrap:wrap;gap:8px}
+.schips button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-weight:800;font-size:14px;color:var(--ink)}
+.schips button::before{content:'+ ';color:var(--ok)}
+.sdone{margin-top:14px}.sdone #sdlist{display:grid;gap:8px;margin:12px 0}
 .reps{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px}
 .reps>b{display:block;font-size:14px;margin-bottom:4px}
 .reps ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
@@ -438,6 +463,21 @@ header.mini h1,header.mini .sum{padding-right:52px}
 </main>
 </div>
 
+<div class="view" id="v-s" hidden>
+<header class="mini"><h1>Compra</h1><p class="sum" id="ssum">Lo que hay que comprar para tus mascotas.</p></header>
+<main>
+ <form class="card sadd" id="sform" autocomplete="off">
+  <label for="sname">Añadir a la lista</label>
+  <div class="srow"><input id="sname" maxlength="60" placeholder="Escribe lo que haga falta"><button class="go" type="submit">Añadir</button></div>
+  <div class="err" id="serr"></div>
+ </form>
+ <div class="soff" id="soff" hidden>La lista de la compra aún no está activada. Avisa al administrador de la app.</div>
+ <div class="list slist" id="slist"></div>
+ <section class="card ssug" id="ssug"><h3>Añadir con un toque</h3><p class="small">Cosas que suelen hacer falta según tus mascotas.</p><div id="sgroups"></div></section>
+ <details class="gmore sdone" id="sdone" hidden><summary><span id="sdonet">Comprado</span></summary><div id="sdlist"></div><button class="sec del" id="sclear" type="button">Vaciar lo comprado</button></details>
+</main>
+</div>
+
 <div class="view" id="v-v" hidden>
 <header class="mini"><h1 id="vname"></h1><p class="sum">Tu clínica veterinaria.</p></header>
 <main>
@@ -501,6 +541,7 @@ header.mini h1,header.mini .sum{padding-right:52px}
 <nav class="tabs" id="tabs" aria-label="Pantallas">
  <a href="#tareas" data-v="t" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5l1.6 1.6L8.8 5M4 12.5l1.6 1.6 3.2-3.1M4 18.5l1.6 1.6 3.2-3.1M11.5 6.5H20M11.5 12.5H20M11.5 18.5H20"/></svg><span>Tareas</span></a>
  <a href="#calendario" data-v="c"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" stroke-width="2.6"/></svg><span>Calendario</span></a>
+ <a href="#compra" data-v="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.2 11h10.4l2-8H6.3"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/></svg><span>Compra</span><b class="tbadge" id="sbadge" hidden></b></a>
  <a href="#clinica" data-v="v"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6v5.5h5.5v6H15v5.5H9V15H3.5V9H9z"/></svg><span>Clínica</span></a>
  <a href="#clientes" data-v="p" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.4 2.8-5.3 5.5-5.3s4.9 1.9 5.5 5.3"/><circle cx="17" cy="9" r="2.5"/><path d="M15.6 14.4c2.6-.4 4.4 1.3 4.9 4.6"/></svg><span>Clientes</span></a>
  <a href="#clinicas" data-v="a" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17M5 20.5V9l7-4.5L19 9v11.5"/><path d="M10 20.5v-5h4v5M10.5 11h3M12 9.5v3"/></svg><span>Clínicas</span></a>
@@ -641,7 +682,7 @@ const DEFAULTS={
 const ICON_CHOICES=[['pienso','Pienso'],['lata','Lata'],['agua','Agua'],['bebedero','Limpieza'],['arenero','Arenero'],['paseo','Paseo'],['heno','Heno'],['hoja','Verdura'],['verdura','Zanahoria'],['jaula','Jaula'],['acuario','Acuario'],['terrario','Terrario'],['insecto','Insectos'],['pulverizar','Pulverizar'],['termometro','Temperatura'],['lampara','Lámpara'],['cepillo','Cepillo'],['bano','Baño'],['pipeta','Pipeta'],['vacuna','Vacuna'],['pastilla','Pastilla'],['vet','Veterinario'],['otra','Otra']];
 
 let ME=null,PROFILE={name:''},STAFF=false;
-let PETS=[],TASKS=[],LOGS=[];
+let PETS=[],TASKS=[],LOGS=[],SHOP=[],SHOP_OFF=false;
 let CUR=localStorage.getItem('mm-pet')||'';
 let undoFn=null,toastT=0;
 let UNDO={};try{UNDO=JSON.parse(localStorage.getItem('mm-undo')||'{}')||{}}catch(e){}
@@ -711,17 +752,19 @@ $('pwdlg').addEventListener('cancel',e=>{if(pwRecovery)e.preventDefault()});
 /* ---------- carga ---------- */
 async function start(session){
  ME=session.user;$('auth').hidden=true;$('app').hidden=false;$('acct').hidden=false;
- try{const c=JSON.parse(localStorage.getItem('mm-cache')||'null');if(c&&c.uid===ME.id){({PETS,TASKS,LOGS,PROFILE,STAFF}=c);CL=c.CL||{};SCL=c.SCL||null;ADMIN=!!c.ADMIN;render()}}catch(e){}
+ try{const c=JSON.parse(localStorage.getItem('mm-cache')||'null');if(c&&c.uid===ME.id){({PETS,TASKS,LOGS,PROFILE,STAFF}=c);SHOP=c.SHOP||[];CL=c.CL||{};SCL=c.SCL||null;ADMIN=!!c.ADMIN;render()}}catch(e){}
  await load();route();
 }
 async function load(){
  if(!ME)return;
  try{
-  const[p,s,pets]=await Promise.all([
+  const[p,s,pets,shop]=await Promise.all([
    sb.from('profiles').select('name,phone,clinic_id').eq('id',ME.id).maybeSingle(),
    sb.from('staff').select('user_id,clinic_id').eq('user_id',ME.id).maybeSingle(),
-   sb.from('pets').select('*').eq('owner',ME.id).order('created_at')]);
+   sb.from('pets').select('*').eq('owner',ME.id).order('created_at'),
+   sb.from('shopping').select('*').eq('owner',ME.id).order('created_at')]);
   if(pets.error)throw pets.error;
+  SHOP_OFF=!!shop.error;SHOP=shop.data||[];
   PROFILE=p.data||{name:(ME.user_metadata&&ME.user_metadata.name)||''};STAFF=!!s.data;PETS=pets.data||[];
   /* si viene por el enlace de una clínica y aún no tiene, se apunta a ella */
   if(!PROFILE.clinic_id&&WANT_SLUG){const c=await sb.rpc('choose_clinic',{p_slug:WANT_SLUG});if(c.data)PROFILE.clinic_id=c.data}
@@ -736,7 +779,7 @@ async function load(){
     sb.from('logs').select('*').in('pet_id',ids).gte('done_at',since).order('done_at',{ascending:false}).limit(3000)]);
    if(t.error)throw t.error;if(l.error)throw l.error;TASKS=t.data||[];LOGS=l.data||[];
   }else{TASKS=[];LOGS=[]}
-  try{localStorage.setItem('mm-cache',JSON.stringify({uid:ME.id,PETS,TASKS,LOGS,PROFILE,STAFF,CL,SCL,ADMIN}))}catch(e){}
+  try{localStorage.setItem('mm-cache',JSON.stringify({uid:ME.id,PETS,TASKS,LOGS,SHOP,PROFILE,STAFF,CL,SCL,ADMIN}))}catch(e){}
   sync(true,'Guardado en la nube');render();
  }catch(e){sync(false,'Sin conexión: '+errTxt(e))}
 }
@@ -832,7 +875,7 @@ function render(){
  h+=`<div class="list">${own.map(row).join('')||'<div class="empty">Sin tareas. Añade una abajo.</div>'}</div>`;
  $('list').innerHTML=h;
  $('sum').textContent=pend.length?'Pendiente hoy: '+pend.join(', ')+'.':'Todo al día. ¡'+p.name+' está feliz!';
- renderCal();renderClinic();
+ renderCal();renderClinic();renderShop();
 }
 $('pets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p==='+')openPet(null);else{CUR=b.dataset.p;localStorage.setItem('mm-pet',CUR);OPEN.clear();render()}});
 
@@ -1163,7 +1206,7 @@ function renderClinic(){
  av.sort((a,b)=>(a.i.next||'9').localeCompare(b.i.next||'9'));
  $('vav').innerHTML=av.map(({t,p,i})=>`<div class="av-l"><span class="ico" style="background:color-mix(in srgb,${CLINIC_COL} 14%,transparent)">${ICONS[t.icon]||ICONS.otra}</span><span><b>${esc(t.name)} · ${esc(p.name)}</b><small>${i.next?fmt(i.next):esc(everyTxt(t.every_days))}${t.note?' · '+esc(t.note):''}</small></span></div>`).join('')||'<p>Ahora mismo no tienes avisos.</p>';
  $('me').textContent=(PROFILE.name?PROFILE.name+' · ':'')+(ME?ME.email:'')+(STAFF?' · Personal de '+(SCL?SCL.name:'la clínica'):'')+(ADMIN?' · Administrador':'');
- document.querySelector('#tabs [data-v=p]').hidden=!STAFF;$('joinbtn').hidden=STAFF;document.querySelector('#tabs [data-v=a]').hidden=!ADMIN;$('tabs').style.setProperty('--n',3+(STAFF?1:0)+(ADMIN?1:0));
+ document.querySelector('#tabs [data-v=p]').hidden=!STAFF;$('joinbtn').hidden=STAFF;document.querySelector('#tabs [data-v=a]').hidden=!ADMIN;$('tabs').style.setProperty('--n',4+(STAFF?1:0)+(ADMIN?1:0));
  $('authsub').textContent=CL.name?'Con '+CL.name:'';
 }
 
@@ -1253,11 +1296,72 @@ $('clist').addEventListener('click',async e=>{
  if(b){cOpen=cOpen===b.dataset.p?'':b.dataset.p;renderClients()}
 });
 
+/* ---------- lista de la compra ---------- */
+const SUG={
+ gato:['Comida seca','Comida húmeda','Arena','Antiparasitario externo','Antiparasitario interno','Premios','Juguete'],
+ perro:['Pienso','Comida húmeda','Premios','Bolsas para cacas','Antiparasitario externo','Antiparasitario interno','Champú','Juguete'],
+ hamster:['Pienso','Viruta para la jaula','Heno','Premios'],
+ conejo:['Heno','Pienso','Verdura fresca','Viruta para la jaula','Premios'],
+ ave:['Mezcla de semillas','Arena para la jaula','Hueso de sepia','Premios'],
+ pez:['Comida en escamas','Acondicionador de agua','Recambio del filtro','Test del agua'],
+ reptil:['Insectos vivos','Calcio','Vitaminas','Sustrato','Lámpara UVB'],
+ anfibio:['Insectos vivos','Calcio','Sustrato','Acondicionador de agua']
+};
+const CHK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const normN=x=>String(x||'').trim().toLowerCase();
+const inList=(name,pid)=>SHOP.some(x=>!x.done&&normN(x.name)===normN(name)&&(x.pet_id||null)===(pid||null));
+const petName=id=>{const p=PETS.find(x=>x.id===id);return p?p.name:''};
+function renderShop(){
+ if(!$('slist'))return;
+ const todo=SHOP.filter(x=>!x.done),done=SHOP.filter(x=>x.done).sort((a,b)=>String(b.done_at||'').localeCompare(String(a.done_at||'')));
+ const n=todo.length;
+ $('sbadge').hidden=!n;$('sbadge').textContent=n>9?'9+':String(n);
+ $('ssum').textContent=n?(n===1?'1 cosa por comprar.':n+' cosas por comprar.'):'No falta nada. ¡Todo comprado!';
+ $('soff').hidden=!SHOP_OFF;$('sform').hidden=SHOP_OFF;$('ssug').hidden=SHOP_OFF;
+ const item=x=>`<div class="sitem${x.done?' done':''}" data-s="${x.id}"><button class="schk" data-a="${x.done?'unbuy':'buy'}" aria-label="${x.done?'Volver a la lista':'Comprado'}: ${esc(x.name)}">${CHK}</button><span class="sn">${esc(x.name)}${x.pet_id&&petName(x.pet_id)?`<small>${esc(petName(x.pet_id))}</small>`:''}</span><button class="sx" data-a="del" aria-label="Quitar ${esc(x.name)}">×</button></div>`;
+ $('slist').innerHTML=SHOP_OFF?'':(todo.map(item).join('')||'<div class="sempty">La lista está vacía. Escribe arriba o toca una sugerencia.</div>');
+ $('sdone').hidden=!done.length;$('sdonet').textContent='Comprado ('+done.length+')';$('sdlist').innerHTML=done.map(item).join('');
+ const groups=PETS.map(p=>({p,list:(SUG[p.species]||[]).filter(nm=>!inList(nm,p.id))})).filter(g=>g.list.length);
+ $('sgroups').innerHTML=groups.map(({p,list})=>`<div class="sg"><b><span class="av" style="--pc:${p.color}">${PETSVG[p.species]||''}</span>Para ${esc(p.name)}</b><div class="schips">${list.map(nm=>`<button type="button" data-p="${p.id}" data-n="${esc(nm)}">${esc(nm)}</button>`).join('')}</div></div>`).join('')||'<p class="small">Añade una mascota para ver sugerencias.</p>';
+}
+const saveShopCache=()=>{try{const c=JSON.parse(localStorage.getItem('mm-cache')||'null');if(c&&ME&&c.uid===ME.id){c.SHOP=SHOP;localStorage.setItem('mm-cache',JSON.stringify(c))}}catch(e){}};
+async function shopAdd(name,pid){
+ name=String(name||'').trim().slice(0,60);if(!name||!ME)return;
+ if(inList(name,pid)){toast('«'+name+'» ya está en la lista',null);return}
+ const tmp={id:'tmp'+Date.now()+Math.random().toString(36).slice(2,5),owner:ME.id,pet_id:pid||null,name,done:false,done_at:null,created_at:new Date().toISOString()};
+ SHOP.push(tmp);renderShop();
+ const r=await sb.from('shopping').insert({name,pet_id:pid||null}).select().single();
+ if(r.error){SHOP=SHOP.filter(x=>x!==tmp);renderShop();toast(errTxt(r.error),null);return}
+ Object.assign(tmp,r.data);saveShopCache();renderShop();
+ toast('Añadido: '+name,()=>shopDel(tmp,true));
+}
+async function shopSet(x,done){
+ const old={done:x.done,done_at:x.done_at};x.done=done;x.done_at=done?new Date().toISOString():null;renderShop();
+ const r=await sb.from('shopping').update({done:x.done,done_at:x.done_at}).eq('id',x.id);
+ if(r.error){Object.assign(x,old);renderShop();toast(errTxt(r.error),null);return}
+ saveShopCache();
+ if(done)toast('Comprado: '+x.name,()=>shopSet(x,false));
+}
+async function shopDel(x,quiet){
+ SHOP=SHOP.filter(y=>y!==x);renderShop();
+ const r=await sb.from('shopping').delete().eq('id',x.id);
+ if(r.error){SHOP.push(x);renderShop();toast(errTxt(r.error),null);return}
+ saveShopCache();
+ if(!quiet)toast('Quitado: '+x.name,async()=>{const r2=await sb.from('shopping').insert({id:x.id,name:x.name,pet_id:x.pet_id,done:x.done,done_at:x.done_at,created_at:x.created_at}).select().single();if(!r2.error){SHOP.push(r2.data);saveShopCache();renderShop()}});
+}
+$('sform').addEventListener('submit',e=>{e.preventDefault();$('serr').textContent='';const v=$('sname').value.trim();if(!v){$('serr').textContent='Escribe qué hay que comprar.';return}$('sname').value='';shopAdd(v,null)});
+$('sgroups').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b)shopAdd(b.dataset.n,b.dataset.p)});
+for(const id of ['slist','sdlist'])$(id).addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const x=SHOP.find(y=>y.id===b.closest('[data-s]').dataset.s);if(!x||String(x.id).startsWith('tmp'))return;
+ if(b.dataset.a==='buy')shopSet(x,true);else if(b.dataset.a==='unbuy')shopSet(x,false);else if(b.dataset.a==='del')shopDel(x,false)});
+$('sclear').addEventListener('click',async()=>{const done=SHOP.filter(x=>x.done&&!String(x.id).startsWith('tmp'));if(!done.length||!confirm('¿Borrar las '+done.length+' cosas compradas?'))return;
+ const r=await sb.from('shopping').delete().in('id',done.map(x=>x.id));if(r.error){toast(errTxt(r.error),null);return}
+ SHOP=SHOP.filter(x=>!done.includes(x));saveShopCache();renderShop();toast('Lista de comprado vaciada',null)});
+
 /* ---------- pantallas ---------- */
-const VIEWS={'#tareas':'t','#calendario':'c','#clinica':'v','#clientes':'p','#clinicas':'a'};
+const VIEWS={'#tareas':'t','#calendario':'c','#compra':'s','#clinica':'v','#clientes':'p','#clinicas':'a'};
 function route(){
  let v=VIEWS[location.hash]||'t';if(v==='p'&&!STAFF)v='t';if(v==='a'&&!ADMIN)v='t';
- for(const k of ['t','c','v','p','a'])$('v-'+k).hidden=k!==v;
+ for(const k of ['t','c','s','v','p','a'])$('v-'+k).hidden=k!==v;
  for(const a of document.querySelectorAll('#tabs a'))a.toggleAttribute('aria-current',a.dataset.v===v),a.dataset.v===v&&a.setAttribute('aria-current','page');
  if(v==='p')loadClients();if(v==='a')loadAdmin();
  window.scrollTo(0,0);
