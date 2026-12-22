@@ -235,6 +235,17 @@ dialog select{font:inherit;font-size:16px;min-height:46px;padding:0 10px;border:
 .err{color:var(--late);font-weight:700;font-size:14px;min-height:20px;margin-top:8px}
 
 /* ---- Mis Mascotas ---- */
+.tshare{margin-top:14px}.tshare .sec{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px}
+.tshare .small{text-align:center;margin:8px 0 0}
+.shf h3.shh{font-size:17px;margin:14px 0 8px}
+.shpeople{display:grid;gap:6px}
+.shp{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-weight:800}
+.shp small{color:var(--soft);font-weight:700}.shp span{flex:1}
+.shp button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--late);background:none;color:var(--late);font-weight:800}
+.shcode{font:600 34px/1.1 Fredoka,Nunito,sans-serif;letter-spacing:.18em;text-align:center;background:var(--bg);border:2px dashed var(--line);border-radius:14px;padding:12px 6px;margin:10px 0}
+#shdlg .gbtn,#shdlg>form>.go{display:flex;width:100%;margin-top:8px;align-items:center;justify-content:center;text-decoration:none}
+#pjc{text-transform:uppercase;letter-spacing:.12em}
+#shleave{color:var(--late);border-color:var(--late)}
 .tabs a{position:relative}
 .tbadge{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--late);color:#fff;font:800 11px/18px Nunito,sans-serif;text-align:center}
 .tbadge[hidden]{display:none}
@@ -431,6 +442,7 @@ header.mini h1,header.mini .sum{padding-right:52px}
 <main>
  <div id="list"></div>
  <button class="addt" id="addt" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Añadir tarea</button>
+ <div class="tshare"><button class="sec" id="tshare" type="button"><span id="tsharet">Compartir</span></button><p class="small" id="tshared" hidden></p></div>
  <div class="cust tfoot" id="tfoot"><button class="sec" id="treset" type="button">Restablecer datos</button><button class="sec del" id="tdel" type="button">Eliminar mascota</button></div>
  <p class="note"><span class="sync" id="dot"></span><span id="note"></span></p>
 </main>
@@ -600,11 +612,40 @@ header.mini h1,header.mini .sum{padding-right:52px}
 </dialog>
 
 <button class="acct" id="acct" type="button" aria-label="Mi cuenta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6"/></svg></button>
+<dialog id="shdlg">
+ <form method="dialog" class="shf">
+  <h2 id="shtitle">Compartir</h2>
+  <p id="shtxt">Quien la comparta contigo verá sus tareas y podrá marcarlas desde su móvil, con su propia cuenta.</p>
+  <h3 class="shh">La cuidan</h3>
+  <div id="shpeople" class="shpeople"></div>
+  <div id="showner">
+   <h3 class="shh">Invitar a alguien</h3>
+   <p class="small">Mándale este enlace. Lo abre con su cuenta (o la crea) y ya está. También puede escribir el código en «Mi cuenta → Unirme a una mascota».</p>
+   <div class="shcode" id="shcode">······</div>
+   <a class="go gbtn shwa" id="shwa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+   <button class="sec gbtn" id="shcopy" type="button">Copiar enlace</button>
+   <p class="small">El código sirve durante 7 días.</p>
+  </div>
+  <button class="sec del gbtn" id="shleave" type="button" hidden>Dejar de compartir</button>
+  <div class="err" id="sherr"></div>
+  <button class="go" id="shno" type="button">Cerrar</button>
+ </form>
+</dialog>
+<dialog id="pjdlg">
+ <form method="dialog" id="pjform">
+  <h2>Unirme a una mascota</h2>
+  <p>Escribe el código que te ha pasado su dueño (6 letras y números).</p>
+  <label for="pjc">Código</label><input id="pjc" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="Por ejemplo, KX7P2M">
+  <div class="err" id="pjerr"></div>
+  <div class="row"><button class="sec" id="pjno" type="button">Cancelar</button><button class="go" type="submit">Unirme</button></div>
+ </form>
+</dialog>
 <dialog id="adlg">
  <form method="dialog" class="acc">
   <h2>Mi cuenta</h2>
   <p id="me"></p>
   <button class="sec" id="petsbtn" type="button">Mis mascotas</button>
+  <button class="sec" id="pjoin" type="button">Unirme a una mascota</button>
   <button class="sec" id="joinbtn" type="button">Soy personal de una clínica</button>
   <button class="sec" id="vchange" type="button">Cambiar de clínica</button>
   <button class="sec" id="pwbtn" type="button">Cambiar contraseña</button>
@@ -753,16 +794,21 @@ $('pwdlg').addEventListener('cancel',e=>{if(pwRecovery)e.preventDefault()});
 async function start(session){
  ME=session.user;$('auth').hidden=true;$('app').hidden=false;$('acct').hidden=false;
  try{const c=JSON.parse(localStorage.getItem('mm-cache')||'null');if(c&&c.uid===ME.id){({PETS,TASKS,LOGS,PROFILE,STAFF}=c);SHOP=c.SHOP||[];CL=c.CL||{};SCL=c.SCL||null;ADMIN=!!c.ADMIN;render()}}catch(e){}
- await load();route();
+ await load();route();joinFromLink();
 }
 async function load(){
  if(!ME)return;
  try{
-  const[p,s,pets,shop]=await Promise.all([
+  const[p,s,sh,shop]=await Promise.all([
    sb.from('profiles').select('name,phone,clinic_id').eq('id',ME.id).maybeSingle(),
    sb.from('staff').select('user_id,clinic_id').eq('user_id',ME.id).maybeSingle(),
-   sb.from('pets').select('*').eq('owner',ME.id).order('created_at'),
-   sb.from('shopping').select('*').eq('owner',ME.id).order('created_at')]);
+   sb.rpc('shared_pet_ids'),
+   sb.from('shopping').select('*').order('created_at')]);
+  /* mis mascotas y las que otros comparten conmigo */
+  const shared=(sh.error?[]:(sh.data||[])).map(x=>typeof x==='string'?x:(x&&(x.shared_pet_ids||x.pet_id))).filter(x=>/^[0-9a-f-]{36}$/i.test(x||''));
+  let pq=sb.from('pets').select('*');
+  pq=shared.length?pq.or('owner.eq.'+ME.id+',id.in.('+shared.join(',')+')'):pq.eq('owner',ME.id);
+  const pets=await pq.order('created_at');
   if(pets.error)throw pets.error;
   SHOP_OFF=!!shop.error;SHOP=shop.data||[];
   PROFILE=p.data||{name:(ME.user_metadata&&ME.user_metadata.name)||''};STAFF=!!s.data;PETS=pets.data||[];
@@ -875,7 +921,7 @@ function render(){
  h+=`<div class="list">${own.map(row).join('')||'<div class="empty">Sin tareas. Añade una abajo.</div>'}</div>`;
  $('list').innerHTML=h;
  $('sum').textContent=pend.length?'Pendiente hoy: '+pend.join(', ')+'.':'Todo al día. ¡'+p.name+' está feliz!';
- renderCal();renderClinic();renderShop();
+ renderCal();renderClinic();renderShop();renderShareBtn();
 }
 $('pets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p==='+')openPet(null);else{CUR=b.dataset.p;localStorage.setItem('mm-pet',CUR);OPEN.clear();render()}});
 
@@ -925,7 +971,7 @@ $('list').addEventListener('click',async e=>{
 let pEdit=null,pSp='gato',pCol=PCOL[0];
 function drawPet(){for(const b of $('psp').children)b.setAttribute('aria-pressed',String(b.dataset.s===pSp));
  $('pcol').innerHTML=(PCOL.includes(pCol)?PCOL:PCOL.concat(pCol)).map(c=>`<button type="button" data-c="${c}" aria-label="${PCOLN[c]||'Color'}" title="${PCOLN[c]||''}" aria-pressed="${c===pCol}" style="background:${c}"></button>`).join('')}
-function openPet(p){pEdit=p;$('ptitle').textContent=p?'Editar mascota':'Nueva mascota';$('pinfo').hidden=!!p;$('pn').value=p?p.name:'';
+function openPet(p){if(p&&!mine(p)){$('mdlg').open&&$('mdlg').close();toast('Solo su dueño puede cambiar a '+p.name,null);return}pEdit=p;$('ptitle').textContent=p?'Editar mascota':'Nueva mascota';$('pinfo').hidden=!!p;$('pn').value=p?p.name:'';
  pSp=p?p.species:'gato';pCol=p?p.color:PCOL[0];$('perr').textContent='';$('pdelw').hidden=!p;drawPet();$('mdlg').open&&$('mdlg').close();$('pdlg').showModal()}
 $('psp').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!pEdit){pSp=b.dataset.s;drawPet()}});
 $('pcol').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pCol=b.dataset.c;drawPet()}});
@@ -955,7 +1001,7 @@ $('pdel').addEventListener('click',async()=>{if(!pEdit||!confirm('¿Borrar a '+p
  const r=await sb.from('pets').delete().eq('id',pEdit.id);if(r.error){$('perr').textContent=errTxt(r.error);return}
  PETS=PETS.filter(p=>p.id!==pEdit.id);TASKS=TASKS.filter(t=>t.pet_id!==pEdit.id);LOGS=LOGS.filter(l=>l.pet_id!==pEdit.id);CUR='';$('pdlg').close();render();gAfterChange('Mascota borrada')});
 $('petsbtn').addEventListener('click',()=>{
- $('mlist').innerHTML=PETS.map(p=>`<button type="button" class="cl-p" data-p="${p.id}"><span class="av" style="--pc:${p.color}">${PETSVG[p.species]}</span><span><b>${esc(p.name)}</b><small>${SPN[p.species]||''}</small></span><span class="n">Editar</span></button>`).join('')||'<p>Aún no tienes mascotas.</p>';
+ $('mlist').innerHTML=PETS.map(p=>`<button type="button" class="cl-p" data-p="${p.id}"><span class="av" style="--pc:${p.color}">${PETSVG[p.species]}</span><span><b>${esc(p.name)}</b><small>${SPN[p.species]||''}${mine(p)?'':' · compartida contigo'}</small></span><span class="n">${mine(p)?'Editar':''}</span></button>`).join('')||'<p>Aún no tienes mascotas.</p>';
  $('mdlg').showModal()});
 $('mlist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)openPet(PETS.find(p=>p.id===b.dataset.p))});
 $('mno').addEventListener('click',()=>$('mdlg').close());
@@ -1295,6 +1341,51 @@ $('clist').addEventListener('click',async e=>{
  if(d){if(!confirm('¿Quitar este aviso?'))return;const r=await sb.from('tasks').delete().eq('id',d.dataset.del);if(r.error){toast(errTxt(r.error),null);return}CTASKS=CTASKS.filter(t=>t.id!==d.dataset.del);renderClients();return}
  if(b){cOpen=cOpen===b.dataset.p?'':b.dataset.p;renderClients()}
 });
+
+/* ---------- compartir una mascota ---------- */
+const mine=p=>!!p&&!!ME&&p.owner===ME.id;
+let shPet=null,shCode='';
+const shareLink=c=>BASE_URL+'?unir='+encodeURIComponent(c);
+function renderShareBtn(){const p=pet();if(!p||!$('tshare'))return;
+ $('tsharet').textContent=mine(p)?'Compartir a '+p.name:'Compartida contigo · ver quién la cuida';
+ $('treset').hidden=!mine(p);$('tdel').hidden=!mine(p);
+ $('tshared').hidden=mine(p);$('tshared').textContent=mine(p)?'':'Puedes marcar sus tareas; solo su dueño puede borrarla o cambiar su nombre.';
+}
+async function openShare(){const p=pet();if(!p)return;shPet=p;shCode='';
+ $('shtitle').textContent=(mine(p)?'Compartir a ':'')+p.name;$('sherr').textContent='';
+ $('showner').hidden=!mine(p);$('shleave').hidden=mine(p);$('shleave').textContent='Dejar de cuidar a '+p.name;
+ $('shpeople').innerHTML='<p class="small">Cargando…</p>';$('shcode').textContent='······';$('shdlg').showModal();
+ const [pp,cc]=await Promise.all([sb.rpc('pet_people',{p_pet:p.id}),mine(p)?sb.rpc('share_code',{p_pet:p.id}):{data:null}]);
+ if(pp.error||cc.error){$('sherr').textContent=/share_code|pet_people|function/i.test(String((pp.error||cc.error).message))?'Compartir aún no está activado. Avisa al administrador de la app.':errTxt(pp.error||cc.error);$('shpeople').innerHTML='';return}
+ $('shpeople').innerHTML=(pp.data||[]).map(x=>`<div class="shp"><span>${esc(x.name)}${x.user_id===ME.id?' <small>(tú)</small>':''}</span>${x.is_owner?'<small>Dueño</small>':(mine(p)?`<button type="button" data-u="${x.user_id}" data-n="${esc(x.name)}">Quitar</button>`:'')}</div>`).join('')+((pp.data||[]).length<2?'<p class="small">Todavía no la compartes con nadie.</p>':'');
+ const own=(pp.data||[]).find(x=>x.is_owner);$('shtxt').textContent=mine(p)?'Quien la comparta contigo verá sus tareas y podrá marcarlas desde su móvil, con su propia cuenta.':p.name+' es de '+(own?own.name:'otra persona')+'. Tú puedes ver y marcar sus tareas, y lo que hagas lo verán los demás.';
+ if(cc.data){shCode=cc.data;$('shcode').textContent=shCode;
+  $('shwa').href='https://wa.me/?text='+encodeURIComponent('Te comparto a '+p.name+' en '+document.title+' para que podamos apuntar sus tareas los dos: '+shareLink(shCode)+' (código '+shCode+')')}
+}
+$('tshare').addEventListener('click',openShare);
+$('shno').addEventListener('click',()=>$('shdlg').close());
+$('shcopy').addEventListener('click',async()=>{if(!shCode)return;try{await navigator.clipboard.writeText(shareLink(shCode));toast('Enlace copiado',null)}catch(e){prompt('Copia este enlace:',shareLink(shCode))}});
+$('shpeople').addEventListener('click',async e=>{const b=e.target.closest('button[data-u]');if(!b||!shPet)return;
+ if(!confirm('¿Dejar de compartir a '+shPet.name+' con '+b.dataset.n+'?'))return;
+ const r=await sb.rpc('remove_member',{p_pet:shPet.id,p_user:b.dataset.u});if(r.error){$('sherr').textContent=errTxt(r.error);return}
+ toast(b.dataset.n+' ya no comparte a '+shPet.name,null);openShare()});
+$('shleave').addEventListener('click',async()=>{if(!shPet||!confirm('¿Dejar de cuidar a '+shPet.name+'? Desaparecerá de tu app. Su dueño la sigue teniendo.'))return;
+ const r=await sb.rpc('remove_member',{p_pet:shPet.id,p_user:ME.id});if(r.error){$('sherr').textContent=errTxt(r.error);return}
+ $('shdlg').close();CUR='';await load();toast('Ya no cuidas a '+shPet.name,null)});
+async function joinCode(code){
+ const r=await sb.rpc('join_pet',{p_code:code});
+ if(r.error)return errTxt(r.error);
+ await load();const p=PETS.find(x=>x.id===r.data);
+ if(p){CUR=p.id;localStorage.setItem('mm-pet',CUR);location.hash='#tareas';render();toast(mine(p)?p.name+' ya es tuya':'Ahora cuidas a '+p.name+' con '+'su dueño',null)}
+ return'';
+}
+$('pjoin').addEventListener('click',()=>{$('pjc').value='';$('pjerr').textContent='';$('pjdlg').showModal()});
+$('pjno').addEventListener('click',()=>$('pjdlg').close());
+$('pjform').addEventListener('submit',async e=>{e.preventDefault();const c=$('pjc').value.trim();if(!c){$('pjerr').textContent='Escribe el código.';return}
+ $('pjerr').textContent='Comprobando…';const err=await joinCode(c);if(err){$('pjerr').textContent=err;return}$('pjdlg').close()});
+async function joinFromLink(){const c=new URLSearchParams(location.search).get('unir');if(!c)return;
+ const u=new URL(location.href);u.searchParams.delete('unir');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);
+ const err=await joinCode(c);if(err)toast(err,null)}
 
 /* ---------- lista de la compra ---------- */
 const SUG={
